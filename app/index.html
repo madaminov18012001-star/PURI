@@ -216,6 +216,37 @@ s.old,.pc s{color:var(--mut);font-weight:600;font-size:12px}
 .inb{text-align:left;width:100%;padding:6px 0;border-bottom:1px solid var(--line)}
 .inb img{width:54px;height:54px;border-radius:12px;object-fit:cover;object-position:top}
 .inb .t{display:block}
+.top{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);padding:8px 16px 10px;border-bottom:1px solid var(--line)}
+.top .logo{height:26px}
+.apill{margin-left:auto;display:flex;align-items:center;gap:6px;max-width:58%;background:#f4f4f5;border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#3a3a3c}
+.apill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode2{margin:14px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f4f5;border-radius:16px;padding:5px}
+.mode2 button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px;font-weight:800;font-size:14px;color:#6e6e73}
+.mode2 button.on{background:#141414;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 16px 10px}
+.sec h2{margin:0}
+.seclink{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#3a3a3c}
+.seclink svg{width:16px;height:16px}
+h2{font-size:18px;letter-spacing:-.01em;margin:20px 16px 10px}
+.offs{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.offs::-webkit-scrollbar{display:none}
+.off{flex:none;width:84%;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.oh{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}
+.oh img{width:72px;height:72px;border-radius:14px;object-fit:cover}
+.oh div{display:grid;gap:3px}
+.otag{font-size:12px;font-weight:800;color:#1f7a4a}.otag s{color:#8e8e93;font-weight:600}
+.oh b{font-size:15px;line-height:1.2}
+.ods{font-size:12.5px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.obtn{display:flex;justify-content:space-between;align-items:center;background:#f4f4f5;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px}
+.divider{height:8px;background:#f4f4f5;margin:18px 0 0}
+.emptyc{text-align:center;justify-items:center;padding:24px 18px}
+.btn.sm{width:auto;margin:4px 0 0;padding:12px 22px;border-radius:14px}
+.seg.dark i{background:#ececee}.seg.dark i.on{background:#141414}
+.pill{background:#f4f4f5;color:#3a3a3c}.pill.gm{background:#eef3f8;color:#4b5d70}
+.chipb{background:#f4f4f5;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px}
+.num,.pr,.sum b{font-variant-numeric:tabular-nums}
+.go{border-radius:18px;padding:16px 18px}
+.mk{padding:14px 16px 0}
 @media(max-width:860px){.side{display:none}}
 @media(max-width:460px){body{padding:0}.phone{width:100%;height:100%;aspect-ratio:auto}.frame{display:none}.scr{inset:0;width:100%;height:100%;border-radius:0}.sb{display:none}}
 </style>
@@ -266,21 +297,21 @@ const L={
 uz:{home:"Asosiy",menu:"Menyu",gems:"Kristallar",ord:"Buyurtmalar",prof:"Profil",del:"Yetkaziş",pick:"Olib ketiş",addr:"Manzilni tanlañ",from:"Filial",gemN:"kristall",
 sum:"sõm",add:"Savatga",cart:"Savat",total:"Jami",go:"Rasmiylaştiriş",pop:"Mehmonlar sevgan taomlar",search:"Taom qidiriş",empty:"Savat hozirça bõş",toMenu:"Menyuga õtiş",
 pay:"Tõlov usuli",cash:"Naqd / karta",order:"Buyurtma beriş",name:"Ismiñiz",phone:"Telefon raqam",adr:"Manzil",adrPh:"Kõça, uy, xonadon, mõljal",
-delNote:"Yetkaziş narxi va vaqtini operator qõnğiroq qilib aytadi.",earn:"Bu buyurtmadan",s1:"Qabul qilindi",s2:"Tayyorlanmoqda",s3:"Tayyor",s4:"Kuryer qabul qildi",s5:"Yõlda",s6:"Yetkazildi",s3p:"Olib ketişga tayyor",s6p:"Berildi",s1d:"Operator buyurtmani tasdiqladi",s2d:"Oşxonada tayyorlanmoqda",s3d:"Buyurtma qadoqlandi",s4d:"Kuryer buyurtmani oldi",s5d:"Kuryer sizga qarab kelyapti",s6d:"Yoqimli ishtaha!",s3pd:"Filialdan olib ketişiñiz mumkin",s6pd:"Buyurtma berildi",min:"daq",readyAt:"Tayyor bõladi",arriveAt:"Yetib boradi",courierSoon:"Kuryer tez orada oladi",enjoy:"Yoqimli ishtaha!",courier:"Kuryer",courierInfo:"Ismi va raqami şu yerda kõrinadi",timesNote:"Vaqtlar namuna: haqiqiysini oşxona va kuryer belgilaydi",yourOrder:"Buyurtmañiz",trackBtn:"Kuzatiş",
+delNote:"Yetkaziş narxi va vaqtini operator qõnğiroq qilib aytadi.",earn:"Bu buyurtmadan",s1:"Qabul qilindi",s2:"Tayyorlanmoqda",s3:"Tayyor",s4:"Kuryer qabul qildi",s5:"Yõlda",s6:"Yetkazildi",s3p:"Olib ketişga tayyor",s6p:"Berildi",s1d:"Operator buyurtmani tasdiqladi",s2d:"Oşxonada tayyorlanmoqda",s3d:"Buyurtma qadoqlandi",s4d:"Kuryer buyurtmani oldi",s5d:"Kuryer sizga qarab kelyapti",s6d:"Yoqimli iştaha!",s3pd:"Filialdan olib ketişiñiz mumkin",s6pd:"Buyurtma berildi",min:"daq",readyAt:"Tayyor bõladi",arriveAt:"Yetib boradi",courierSoon:"Kuryer tez orada oladi",enjoy:"Yoqimli iştaha!",courier:"Kuryer",courierInfo:"Ismi va raqami şu yerda kõrinadi",timesNote:"Vaqtlar namuna: haqiqiysini oşxona va kuryer belgilaydi",yourOrder:"Buyurtmañiz",trackBtn:"Kuzatiş",
 track:"Buyurtma holati",next:"Keyingi holat (sinov)",ordS:"Buyurtma",notif:"Puri",noOrd:"Hali buyurtma yõq",rep:"Qayta buyurtma",bal:"Kristall balansiñiz",how:"Qanday yiğiladi",
-how1:"Har xarid uçun kristall beriladi: ilova, sayt va Telegram botda bitta hisob.",rew:"Mukofotlar",rewT:"Timur belgilaydi",hist:"Kristallar tarixi",noHist:"Birinçi buyurtmadan keyin şu yerda kõrinadi",
+how1:"Har xarid uçun kristall beriladi: ilova, sayt va Telegram botda bitta hisob.",rew:"Mukofotlar",rewT:"tez orada maʼlum qilinadi",hist:"Kristallar tarixi",noHist:"Birinçi buyurtmadan keyin şu yerda kõrinadi",
 lvl:"Daraja",br:"Filiallar",hours:"Har kuni 10:00–22:00",call:"Qõnğiroq",lang:"Til",fav:"Sevimlilar",about:"Puri: xinkali, xaçapuri va gruzin taomlari",
-welcome:"Xinkali va xaçapuri, issiq-issiq",login:"Kiriş",code:"Telefoniñizga SMS kod keladi (sinovda kod şart emas)",added:"Savatga qõşildi",b1:"Har xariddan Puri kristali",b1s:"Yiğiñ va sovğaga almaştiriñ",b2:"Pecdan tõğri",b2s:"Xaçapuri va xinkali",
-done:"Buyurtma qabul qilindi!",cfg:"Qoida belgilanmagan",sample:"Namuna",promos:"Aksiyalar",tagPromo:"Aksiya",tagLoy:"Sodiqlik",loyT:"Puri kristallari",loyS:"har xariddan yiğiladi",inbox:"Aksiya va yañiliklar",insteadOf:"õrniga",adminNote:"Bannerlar va xabarlarni admin paneldan õzgartirasiz",p11:"1+1 aksiyasi",p11s:"Barça issiq ovqatlar uçun",toHot:"Issiq taomlarga õtiş",myAddr:"Manzillarim",newAddr:"Yañi manzil",save:"Saqlaş",l_home:"Uy",l_work:"Iş",l_other:"Boşqa",chooseBr:"Filialni tanlañ",openNow:"Ochiq · 22:00 gaça",closedNow:"Yopiq · 10:00 da oçiladi",noFav:"Yoqqan taomlarni ♥ bilan belgilañ",rateQ:"Buyurtma qanday bõldi?",rateSend:"Baho yuboriş",rateThx:"Rahmat! Fikriñiz biz uçun muhim",rc1:"Mazali",rc2:"Tez yetkazildi",rc3:"Issiq keldi",rc4:"Qadoq yaxşi",rc5:"Kuryer xuşmuomala",rateCom:"Izoh (ixtiyoriy)",change:"Õzgartiriş",favAdd:"Sevimlilarga qõşildi"},
+welcome:"Xinkali va xaçapuri, issiq-issiq",login:"Kiriş",code:"Telefoniñizga SMS kod keladi (sinovda kod şart emas)",added:"Savatga qõşildi",b1:"Har xariddan Puri kristali",b1s:"Yiğiñ va sovğaga almaştiriñ",b2:"Peçdan tõğri",b2s:"Xaçapuri va xinkali",
+done:"Buyurtma qabul qilindi!",cfg:"Qoida hali belgilanmagan",sample:"Namuna",promos:"Aksiyalar",offers:"Aksiyalar va takliflar",p11d:"Issiq taomlarni tanlañ va aksiyadan foydalaniñ",activeT:"Faol buyurtma",pastT:"Avvalgi buyurtmalar",noActive:"Hozirça faol buyurtma yõq",noActiveD:"Buyurtma berganiñizdan keyin tayyorlaniş, kuryer va yetib keliş vaqti şu yerda kõrinadi.",tagPromo:"Aksiya",tagLoy:"Sodiqlik",loyT:"Puri kristallari",loyS:"har xariddan yiğiladi",inbox:"Aksiya va yañiliklar",insteadOf:"õrniga",adminNote:"Bannerlar va xabarlarni admin paneldan õzgartirasiz",p11:"1+1 aksiyasi",p11s:"Barça issiq ovqatlar uçun",toHot:"Issiq taomlarga õtiş",myAddr:"Manzillarim",newAddr:"Yañi manzil",save:"Saqlaş",l_home:"Uy",l_work:"Iş",l_other:"Boşqa",chooseBr:"Filialni tanlañ",openNow:"Oçiq · 22:00 gaça",closedNow:"Yopiq · 10:00 da oçiladi",noFav:"Yoqqan taomlarni ♥ bilan belgilañ",rateQ:"Buyurtma qanday bõldi?",rateSend:"Baho yuboriş",rateThx:"Rahmat! Fikriñiz biz uçun muhim",rc1:"Mazali",rc2:"Tez yetkazildi",rc3:"Issiq keldi",rc4:"Qadoq yaxşi",rc5:"Kuryer xuşmuomala",rateCom:"Izoh (ixtiyoriy)",change:"Õzgartiriş",favAdd:"Sevimlilarga qõşildi"},
 ru:{home:"Главная",menu:"Меню",gems:"Кристаллы",ord:"Заказы",prof:"Профиль",del:"Доставка",pick:"Самовывоз",addr:"Выберите адрес",from:"Филиал",gemN:"кристаллов",
 sum:"сум",add:"В корзину",cart:"Корзина",total:"Итого",go:"Оформить",pop:"Любимые блюда гостей",search:"Поиск блюд",empty:"Корзина пока пуста",toMenu:"Перейти в меню",
 pay:"Способ оплаты",cash:"Наличные / карта",order:"Заказать",name:"Ваше имя",phone:"Телефон",adr:"Адрес",adrPh:"Улица, дом, квартира, ориентир",
 delNote:"Стоимость и время доставки сообщит оператор.",earn:"За этот заказ",s1:"Принят",s2:"Готовится",s3:"Готов",s4:"Курьер забрал",s5:"В пути",s6:"Доставлен",s3p:"Готов к выдаче",s6p:"Выдан",s1d:"Оператор подтвердил заказ",s2d:"Готовится на кухне",s3d:"Заказ упакован",s4d:"Курьер забрал заказ",s5d:"Курьер едет к вам",s6d:"Приятного аппетита!",s3pd:"Можно забрать в филиале",s6pd:"Заказ выдан",min:"мин",readyAt:"Будет готов",arriveAt:"Приедет",courierSoon:"Курьер скоро заберёт",enjoy:"Приятного аппетита!",courier:"Курьер",courierInfo:"Здесь будут имя и номер",timesNote:"Время примерное: реальное задают кухня и курьер",yourOrder:"Ваш заказ",trackBtn:"Отследить",
 track:"Статус заказа",next:"Следующий статус (тест)",ordS:"Заказы",noOrd:"Заказов пока нет",rep:"Повторить заказ",bal:"Ваш баланс кристаллов",how:"Как копить",
-how1:"Кристаллы начисляются за каждую покупку: один счёт в приложении, на сайте и в Telegram-боте.",rew:"Награды",rewT:"определяет Тимур",hist:"История кристаллов",noHist:"Появится после первого заказа",
+how1:"Кристаллы начисляются за каждую покупку: один счёт в приложении, на сайте и в Telegram-боте.",rew:"Награды",rewT:"скоро объявим",hist:"История кристаллов",noHist:"Появится после первого заказа",
 lvl:"Уровень",br:"Филиалы",hours:"Ежедневно 10:00–22:00",call:"Позвонить",lang:"Язык",fav:"Избранное",about:"Puri: хинкали, хачапури и грузинская кухня",
 welcome:"Хинкали и хачапури, горячие",login:"Войти",code:"На телефон придёт SMS-код (в тесте не нужен)",added:"Добавлено в корзину",b1:"Кристаллы Puri за каждую покупку",b1s:"Копите и обменивайте на подарки",b2:"Прямо из печи",b2s:"Хачапури и хинкали",
-done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример",promos:"Акции",tagPromo:"Акция",tagLoy:"Лояльность",loyT:"Кристаллы Puri",loyS:"копятся с каждой покупки",inbox:"Акции и новости",insteadOf:"вместо",adminNote:"Баннеры и сообщения меняются в админ-панели",p11:"Акция 1+1",p11s:"На все горячие блюда",toHot:"К горячим блюдам",myAddr:"Мои адреса",newAddr:"Новый адрес",save:"Сохранить",l_home:"Дом",l_work:"Работа",l_other:"Другое",chooseBr:"Выберите филиал",openNow:"Открыто · до 22:00",closedNow:"Закрыто · откроется в 10:00",noFav:"Отмечайте любимые блюда ♥",rateQ:"Как вам заказ?",rateSend:"Отправить оценку",rateThx:"Спасибо! Ваше мнение важно для нас",rc1:"Вкусно",rc2:"Быстро доставили",rc3:"Пришло горячим",rc4:"Хорошая упаковка",rc5:"Вежливый курьер",rateCom:"Комментарий (необязательно)",change:"Изменить",favAdd:"Добавлено в избранное"}};
+done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример",promos:"Акции",offers:"Акции и предложения",p11d:"Выбирайте горячие блюда и участвуйте в акции",activeT:"Активный заказ",pastT:"Прошлые заказы",noActive:"Активных заказов пока нет",noActiveD:"После заказа здесь появятся приготовление, курьер и время доставки.",tagPromo:"Акция",tagLoy:"Лояльность",loyT:"Кристаллы Puri",loyS:"копятся с каждой покупки",inbox:"Акции и новости",insteadOf:"вместо",adminNote:"Баннеры и сообщения меняются в админ-панели",p11:"Акция 1+1",p11s:"На все горячие блюда",toHot:"К горячим блюдам",myAddr:"Мои адреса",newAddr:"Новый адрес",save:"Сохранить",l_home:"Дом",l_work:"Работа",l_other:"Другое",chooseBr:"Выберите филиал",openNow:"Открыто · до 22:00",closedNow:"Закрыто · откроется в 10:00",noFav:"Отмечайте любимые блюда ♥",rateQ:"Как вам заказ?",rateSend:"Отправить оценку",rateThx:"Спасибо! Ваше мнение важно для нас",rc1:"Вкусно",rc2:"Быстро доставили",rc3:"Пришло горячим",rc4:"Хорошая упаковка",rc5:"Вежливый курьер",rateCom:"Комментарий (необязательно)",change:"Изменить",favAdd:"Добавлено в избранное"}};
 const t=k=>L[S.lang||"uz"][k];
 const nm=i=>S.lang==="ru"?i.ru:i.name, cn=c=>S.lang==="ru"?c.name_ru:c.name;
 const fmt=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" "+t("sum");
@@ -308,11 +339,18 @@ function tabs(){
   $("#tabs").style.display="";
   $("#tabs").innerHTML=["home","menu","gems","ord","prof"].map(k=>`<button type="button" data-tab="${k}" class="${tab===k?"on":""}">${ico(k)}<span class="tl">${t(k==="ord"?"ordS":k)}</span>${k==="menu"&&cartN()?`<span class="bd">${cartN()}</span>`:""}</button>`).join("");
 }
+const PIN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+function addrLabel(){return S.mode==="del"?(S.addrs[S.addrSel]?esc(S.addrs[S.addrSel].text):t("addr")):esc(BR[S.branch][S.lang])}
 function top(){
-  return `<div class="top"><div class="row"><img class="logo" src="${LOGO}" alt="Puri"><button type="button" class="gem" data-tab="gems">${GEM}${S.gems}</button><button type="button" class="bell" data-inbox="1" aria-label="${t("inbox")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>${unread()?`<span class="bd">${unread()}</span>`:""}</button></div>
-  <div class="mode"><button type="button" data-mode="del" class="${S.mode==="del"?"on":""}">${t("del")}</button><button type="button" data-mode="pick" class="${S.mode==="pick"?"on":""}">${t("pick")}</button></div>
-  <button type="button" class="addr" data-br="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>${S.mode==="del"?(S.addrs[S.addrSel]?`<span><b>${esc(t("l_"+S.addrs[S.addrSel].lbl))}</b> · ${esc(S.addrs[S.addrSel].text)}</span>`:`<span><b>${t("addr")}</b></span>`):`<span>${t("from")}: <b>${esc(BR[S.branch][S.lang])}</b></span>`}<span style="margin-left:auto;color:var(--a)">›</span></button></div>`;
+  return `<div class="top"><div class="row"><img class="logo" src="${LOGO}" alt="Puri"><button type="button" class="apill" data-br="1">${PIN}<span>${addrLabel()}</span></button><button type="button" class="bell" data-inbox="1" aria-label="${t("inbox")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>${unread()?`<span class="bd">${unread()}</span>`:""}</button></div></div>`;
 }
+function modeSw(){return `<div class="mode2"><button type="button" data-mode="del" class="${S.mode==="del"?"on":""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>${t("del")}</button><button type="button" data-mode="pick" class="${S.mode==="pick"?"on":""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 13h6"/></svg>${t("pick")}</button></div>`}
+function offers(){const L=[
+ {img:PROMO_IMG.p11,pos:"top",tag:t("p11"),tt:t("p11s"),ds:t("p11d"),btn:t("toHot"),act:'data-promo="p11"'},
+ {img:img("promo/set1"),tag:`${fmt(55000)}`,old:fmt(72000),tt:nm(byId("set1")),ds:esc(S.lang==="ru"?byId("set1").note_ru:byId("set1").note),btn:t("add"),act:'data-inc="set1"'},
+ {img:img("promo/set2"),tag:`${fmt(50000)}`,old:fmt(63000),tt:nm(byId("set2")),ds:esc(S.lang==="ru"?byId("set2").note_ru:byId("set2").note),btn:t("add"),act:'data-inc="set2"'}];
+ return `<div class="sec"><h2>${t("offers")}</h2><button type="button" class="seclink" data-tab="gems">${GEM}${S.gems} ${t("gemN")}</button></div><div class="offs">${L.map(o=>`<div class="off"><div class="oh"><img src="${o.img}" alt="" style="object-position:${o.pos||"center"}"><div><span class="otag">${o.tag}${o.old?` <s>${o.old}</s>`:""}</span><b>${esc(o.tt)}</b><span class="ods">${o.ds}</span></div></div><button type="button" class="obtn" ${o.act}><span>${o.btn}</span><span>→</span></button></div>`).join("")}</div>`}
+
 function card(i){
   const n=S.cart[i.id]||0;
   return `<div class="it"><button type="button" class="favb" data-fav="${i.id}" aria-label="♥">${HEART(S.fav.includes(i.id))}</button><button type="button" data-open="${i.id}" style="text-align:left"><img src="${img(i.img)}" alt="" loading="lazy"><div class="b"><span class="n">${esc(nm(i))}</span>${i.note?`<span class="note">${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}</div></button>
@@ -343,10 +381,10 @@ const unread=()=>INBOX().filter(x=>!(S.read||[]).includes(x.k)).length;
 function V_inbox(){S.read=INBOX().map(x=>x.k);save();return `<div class="card" style="margin:0;padding:16px"><b style="font-size:18px">${t("inbox")}</b>${INBOX().map(x=>`<button type="button" class="li inb" ${x.act}><img src="${x.img}" alt=""><span class="t"><b>${esc(x.tt)}</b>${x.st}</span></button>`).join("")}<span class="mark" style="justify-self:start">${t("adminNote")}</span></div>`}
 function V_home(){
   const pop=["x1","h1","g2","x2","h4","g1"].map(byId).filter(Boolean);
-  return top()+mk()+loy()+`
-  <div class="chips">${M.cats.map(c=>`<button type="button" data-cat="${c.id}">${esc(cn(c))}</button>`).join("")}</div>
+  return top()+mk()+offers()+loy()+modeSw()+`<div class="chips">${M.cats.map(c=>`<button type="button" data-cat="${c.id}">${esc(cn(c))}</button>`).join("")}</div>
   <h2>${t("pop")}</h2><div class="grid">${pop.map(card).join("")}</div>`+goBar();
 }
+
 function V_menu(){
   const list=q?M.items.filter(i=>(i.name+" "+i.ru).toLowerCase().includes(q.toLowerCase())):M.items.filter(i=>i.cat===cat);
   return top()+`<input class="search" id="q" type="search" placeholder="${t("search")}" value="${esc(q)}">
@@ -424,12 +462,15 @@ function V_brs(){return `<div class="card" style="margin:0;padding:16px"><b styl
 function V_p11(){return `<img src="${PROMO_IMG.p11}" alt="" style="aspect-ratio:auto"><div class="card" style="margin:0;padding:16px"><b style="font-size:20px">${t("p11")}</b><span class="note">${t("p11s")}</span><button type="button" class="btn" style="margin:6px 0 0;width:100%" data-cat="issiq">${t("toHot")}</button></div>`}
 function sheet(html){$("#sheetIn").innerHTML=html;$("#sheet").hidden=false}
 function V_ord(){
-  if(!S.orders.length)return `<h2>${t("ord")}</h2><div class="empty">${t("noOrd")}<button type="button" class="btn" data-tab="menu">${t("toMenu")}</button></div>`;
-  return `<h2>${t("ord")}</h2>`+S.orders.map((o,ix)=>{const k=KEYS(o),done=o.step===k.length-1;return `<div class="card"><div class="sum"><b>№ ${o.no}</b><span class="pill ${done?"":"live"}">${t(k[o.step])}</span></div>
-  <span class="note">${esc(o.when)} · ${o.items.map(x=>esc(nm(byId(x[0])||{name:"",ru:""}))+" × "+x[1]).join(", ")}</span>
-  <div class="sum"><span>${fmt(o.sum)}${o.rate?" · "+stars(o.rate.n):""}</span><b style="color:var(--a2)">+${o.gems} ${t("gemN")}</b></div>
-  <div class="lang"><button type="button" class="btn ${done?"ghost":""}" style="margin:0;width:100%;padding:12px" data-track="${o.no}">${t("trackBtn")}</button><button type="button" class="btn ghost" style="margin:0;width:100%;padding:12px" data-rep="${ix}">${t("rep")}</button></div></div>`}).join("");
+  const act=S.orders.find(o=>o.step<KEYS(o).length-1), past=S.orders.filter(o=>o!==act);
+  const actCard=act?`<div class="card"><div class="sum"><b>№ ${act.no}</b><span class="pill live">${t(KEYS(act)[act.step])}</span></div><div class="seg dark">${KEYS(act).map((_,i)=>`<i class="${i<=act.step?"on":""}"></i>`).join("")}</div><span class="note">${act.mode==="del"?`${t("arriveAt")} ~${hm(sched(act)[KEYS(act).length-1])}`:`${t("readyAt")} ~${hm(sched(act)[2])}`}</span><button type="button" class="btn" style="margin:0;width:100%" data-track="${act.no}">${t("trackBtn")}</button></div>`
+   :`<div class="card emptyc"><b>${t("noActive")}</b><span class="note">${t("noActiveD")}</span><button type="button" class="btn sm" data-tab="menu">${t("order")}</button></div>`;
+  return `<div class="sec"><h2>${t("activeT")}</h2><button type="button" class="seclink" data-tab="menu">${t("toMenu")} →</button></div>${actCard}
+  <div class="divider"></div><h2>${t("pastT")}</h2>${past.length?past.map(o=>{const k=KEYS(o),ix=S.orders.indexOf(o);return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><b>№ ${o.no}</b><span class="pill">${t(k[o.step])}</span><span class="pill gm">+${o.gems} ${t("gemN")}</span>${o.rate?stars(o.rate.n):""}</div>
+  <span class="note">${esc(o.when)}</span><span class="note">${o.items.map(x=>x[1]+"× "+esc(nm(byId(x[0])||{name:"",ru:""}))).join(", ")}</span>
+  <div class="sum" style="border-top:1px solid var(--line);padding-top:10px"><b class="num">${fmt(o.sum)}</b><button type="button" class="chipb" data-rep="${ix}">↻ ${t("rep")}</button></div></div>`}).join(""):`<div class="empty" style="padding:20px">${t("noOrd")}</div>`}`;
 }
+
 function V_gems(){
   const goal=Math.max(10,Math.ceil((S.gems+1)/10)*10);
   return `<div class="hero"><span>${t("bal")}</span><span class="big">${S.gems}</span><span>${t("lvl")}: ${t("sample")}</span><div class="lvl"><i style="width:${Math.min(100,S.gems/goal*100)}%"></i></div><svg class="g" viewBox="0 0 24 24">${GEM.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg></div>
