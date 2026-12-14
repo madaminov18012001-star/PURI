@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Puri ilovasi namunasi</title>
-<meta name="claude:search" content="Clickable phone prototype of a restaurant ordering app for a Georgian khinkali and khachapuri place. Browse the menu, add dishes to a cart, choose delivery or pickup, pay, track the order and collect loyalty crystals. Shown inside a phone frame with a short guide beside it, in Uzbek and Russian.">
+<meta name="claude:search" content="Clickable phone prototype of a restaurant ordering app with a promo banner carousel, loyalty card, saved addresses, favourites and ratings for a Georgian khinkali and khachapuri place. Browse the menu, add dishes to a cart, choose delivery or pickup, pay, track the order and collect loyalty crystals. Shown inside a phone frame with a short guide beside it, in Uzbek and Russian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +168,54 @@ h2{font-size:19px;margin:14px 16px 8px}
 .push span{font-size:13px;color:var(--mut)}
 .push.out{transition:transform .4s,opacity .4s;transform:translateY(-120%);opacity:0}
 @keyframes pin{from{transform:translateY(-120%)}to{transform:none}}
+.it{position:relative}
+.favb{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.favb.st{position:static;background:var(--soft);box-shadow:none}
+s.old,.pc s{color:var(--mut);font-weight:600;font-size:12px}
+.promos{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pc{flex:none;width:62%;scroll-snap-align:start;border-radius:16px;overflow:hidden;position:relative;background:var(--a);text-align:left;aspect-ratio:16/10}
+.pc img{width:100%;height:100%;object-fit:cover}
+.pc.p11{width:40%;aspect-ratio:auto}.pc.p11 img{object-position:top}
+.pc .pt{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(40,6,8,.85));color:#fff;display:grid}
+.pc .pt s{color:#f1c9c9}
+.open{font-size:12px;font-weight:800;border-radius:20px;padding:3px 9px;background:#f1e8e8;color:var(--mut);white-space:nowrap}
+.open.on{background:#e7f4ec;color:#1f7a4a}
+.aic{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--a);display:grid;place-items:center;flex:none}
+.lnk{color:var(--a);font-weight:800;font-size:13px;padding:6px 0}
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rchips button{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:700}
+.rchips button.on{background:var(--a);border-color:var(--a);color:#fff}
+.stars{display:flex;gap:4px}
+.stars button,.stars i{font-style:normal;font-size:32px;line-height:1;color:#e3d6d6;transition:transform .15s}
+.stars i{font-size:15px}
+.stars .on{color:#e0a100}
+.stars button:active{transform:scale(1.2)}
+.rate{border-color:#f0d9a8}
+.btn[disabled]{opacity:.45}
+.mk{padding:12px 16px 0}
+.mkw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;box-shadow:0 8px 22px rgba(139,26,30,.18)}
+.mkw::-webkit-scrollbar{display:none}
+.mks{flex:none;width:100%;scroll-snap-align:start;position:relative;aspect-ratio:16/9;overflow:hidden;background:#8b1a1e;text-align:left;color:#fff}
+.mks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mks.loy img{opacity:.35}
+.mks.loy{background:linear-gradient(150deg,#8b1a1e,#4e0b0e)}
+.mkt{position:absolute;top:10px;left:10px;background:#fff;color:var(--a);font-size:11px;font-weight:800;border-radius:20px;padding:3px 9px}
+.mkc{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(35,4,6,.88));display:grid;gap:2px}
+.mkc b{font-size:19px;line-height:1.1}.mkc span{font-size:13px}.mkc s{opacity:.7}
+.dots{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
+.dots i{width:6px;height:6px;border-radius:4px;background:#e3d3d3;transition:width .3s,background .3s}
+.dots i.on{width:18px;background:var(--a)}
+.loyc{margin:10px 16px 0;width:calc(100% - 32px);display:flex;align-items:center;gap:12px;background:var(--soft);border:1px solid #f1dcdc;border-radius:16px;padding:12px 14px;text-align:left}
+.loyc .lg{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;padding:8px;flex:none}
+.loyc .lt{flex:1;display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.loyc .lt b{color:var(--ink);font-size:15px}
+.loyc .lb{height:6px;background:#fff;border-radius:4px;overflow:hidden}.loyc .lb i{display:block;height:100%;background:var(--a);border-radius:4px}
+.loyc .lgo{color:var(--a);font-size:22px;font-weight:800}
+.bell{position:relative;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--a);display:grid;place-items:center;margin-left:6px}
+.bell .bd{position:absolute;top:-4px;right:-4px;background:var(--a);color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:0 5px;line-height:16px;border:2px solid #fff}
+.inb{text-align:left;width:100%;padding:6px 0;border-bottom:1px solid var(--line)}
+.inb img{width:54px;height:54px;border-radius:12px;object-fit:cover;object-position:top}
+.inb .t{display:block}
 @media(max-width:860px){.side{display:none}}
 @media(max-width:460px){body{padding:0}.phone{width:100%;height:100%;aspect-ratio:auto}.frame{display:none}.scr{inset:0;width:100%;height:100%;border-radius:0}.sb{display:none}}
 </style>
@@ -200,6 +248,7 @@ h2{font-size:19px;margin:14px 16px 8px}
   <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 </div><img class="frame" src="frame.png" alt=""></div>
 <script src="data.js"></script>
+<script src="promo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -207,6 +256,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const M=MENU_DATA, img=p=>IMG[p]||"";
 let S=st.get("puriapp",null)||{lang:null,cart:{},orders:[],gems:0,hist:[],mode:"del",branch:"yun",fav:[]};
+S.fav=S.fav||[];S.addrs=S.addrs||[];if(S.addrSel==null)S.addrSel=-1;
+let rateTmp={n:0,chips:[]},newLbl="home";
 const save=()=>st.set("puriapp",S);
 let trackNo=0,auto=null;
 let tab="home",cat=M.cats[0].id,q="",pay="click";
@@ -220,7 +271,7 @@ track:"Buyurtma holati",next:"Keyingi holat (sinov)",ordS:"Buyurtma",notif:"Puri
 how1:"Har xarid uçun kristall beriladi: ilova, sayt va Telegram botda bitta hisob.",rew:"Mukofotlar",rewT:"Timur belgilaydi",hist:"Kristallar tarixi",noHist:"Birinçi buyurtmadan keyin şu yerda kõrinadi",
 lvl:"Daraja",br:"Filiallar",hours:"Har kuni 10:00–22:00",call:"Qõnğiroq",lang:"Til",fav:"Sevimlilar",about:"Puri: xinkali, xaçapuri va gruzin taomlari",
 welcome:"Xinkali va xaçapuri, issiq-issiq",login:"Kiriş",code:"Telefoniñizga SMS kod keladi (sinovda kod şart emas)",added:"Savatga qõşildi",b1:"Har xariddan Puri kristali",b1s:"Yiğiñ va sovğaga almaştiriñ",b2:"Pecdan tõğri",b2s:"Xaçapuri va xinkali",
-done:"Buyurtma qabul qilindi!",cfg:"Qoida belgilanmagan",sample:"Namuna"},
+done:"Buyurtma qabul qilindi!",cfg:"Qoida belgilanmagan",sample:"Namuna",promos:"Aksiyalar",tagPromo:"Aksiya",tagLoy:"Sodiqlik",loyT:"Puri kristallari",loyS:"har xariddan yiğiladi",inbox:"Aksiya va yañiliklar",insteadOf:"õrniga",adminNote:"Bannerlar va xabarlarni admin paneldan õzgartirasiz",p11:"1+1 aksiyasi",p11s:"Barça issiq ovqatlar uçun",toHot:"Issiq taomlarga õtiş",myAddr:"Manzillarim",newAddr:"Yañi manzil",save:"Saqlaş",l_home:"Uy",l_work:"Iş",l_other:"Boşqa",chooseBr:"Filialni tanlañ",openNow:"Ochiq · 22:00 gaça",closedNow:"Yopiq · 10:00 da oçiladi",noFav:"Yoqqan taomlarni ♥ bilan belgilañ",rateQ:"Buyurtma qanday bõldi?",rateSend:"Baho yuboriş",rateThx:"Rahmat! Fikriñiz biz uçun muhim",rc1:"Mazali",rc2:"Tez yetkazildi",rc3:"Issiq keldi",rc4:"Qadoq yaxşi",rc5:"Kuryer xuşmuomala",rateCom:"Izoh (ixtiyoriy)",change:"Õzgartiriş",favAdd:"Sevimlilarga qõşildi"},
 ru:{home:"Главная",menu:"Меню",gems:"Кристаллы",ord:"Заказы",prof:"Профиль",del:"Доставка",pick:"Самовывоз",addr:"Выберите адрес",from:"Филиал",gemN:"кристаллов",
 sum:"сум",add:"В корзину",cart:"Корзина",total:"Итого",go:"Оформить",pop:"Любимые блюда гостей",search:"Поиск блюд",empty:"Корзина пока пуста",toMenu:"Перейти в меню",
 pay:"Способ оплаты",cash:"Наличные / карта",order:"Заказать",name:"Ваше имя",phone:"Телефон",adr:"Адрес",adrPh:"Улица, дом, квартира, ориентир",
@@ -229,13 +280,22 @@ track:"Статус заказа",next:"Следующий статус (тес�
 how1:"Кристаллы начисляются за каждую покупку: один счёт в приложении, на сайте и в Telegram-боте.",rew:"Награды",rewT:"определяет Тимур",hist:"История кристаллов",noHist:"Появится после первого заказа",
 lvl:"Уровень",br:"Филиалы",hours:"Ежедневно 10:00–22:00",call:"Позвонить",lang:"Язык",fav:"Избранное",about:"Puri: хинкали, хачапури и грузинская кухня",
 welcome:"Хинкали и хачапури, горячие",login:"Войти",code:"На телефон придёт SMS-код (в тесте не нужен)",added:"Добавлено в корзину",b1:"Кристаллы Puri за каждую покупку",b1s:"Копите и обменивайте на подарки",b2:"Прямо из печи",b2s:"Хачапури и хинкали",
-done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример"}};
+done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример",promos:"Акции",tagPromo:"Акция",tagLoy:"Лояльность",loyT:"Кристаллы Puri",loyS:"копятся с каждой покупки",inbox:"Акции и новости",insteadOf:"вместо",adminNote:"Баннеры и сообщения меняются в админ-панели",p11:"Акция 1+1",p11s:"На все горячие блюда",toHot:"К горячим блюдам",myAddr:"Мои адреса",newAddr:"Новый адрес",save:"Сохранить",l_home:"Дом",l_work:"Работа",l_other:"Другое",chooseBr:"Выберите филиал",openNow:"Открыто · до 22:00",closedNow:"Закрыто · откроется в 10:00",noFav:"Отмечайте любимые блюда ♥",rateQ:"Как вам заказ?",rateSend:"Отправить оценку",rateThx:"Спасибо! Ваше мнение важно для нас",rc1:"Вкусно",rc2:"Быстро доставили",rc3:"Пришло горячим",rc4:"Хорошая упаковка",rc5:"Вежливый курьер",rateCom:"Комментарий (необязательно)",change:"Изменить",favAdd:"Добавлено в избранное"}};
 const t=k=>L[S.lang||"uz"][k];
 const nm=i=>S.lang==="ru"?i.ru:i.name, cn=c=>S.lang==="ru"?c.name_ru:c.name;
 const fmt=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" "+t("sum");
 const rate=()=>Math.max(1000,+$("#rate").value||10000);
 const earn=s=>Math.floor(s/rate());
+IMG["promo/set1"]=PROMO_IMG.set1;IMG["promo/set2"]=PROMO_IMG.set2;
+if(!M.items.find(i=>i.id==="set1")){M.cats.unshift({id:"set",name:"Setlar",name_ru:"Сеты"});
+M.items.unshift({id:"set1",cat:"set",name:"Set №1",ru:"Сет №1",price:55000,old:72000,img:"promo/set1",note:"Tovuq şõrva 0,7 · Gruzinça lavaş 0,5 · Mol gõştli xinkali 2 dona",note_ru:"Куриный суп 0.7 · Лаваш по-грузински 0.5 · Хинкали из говядины 2 шт"},
+{id:"set2",cat:"set",name:"Set №2",ru:"Сет №2",price:50000,old:63000,img:"promo/set2",note:"Tovuq şõrva 0,7 · Mol gõştli Puri · Kola 0,5",note_ru:"Куриный суп 0.7 · Пури с говядиной · Кола 0.5"})}
 const byId=id=>M.items.find(i=>i.id===id);
+const isOpen=()=>{const h=new Date().getHours();return h>=10&&h<22};
+const brStatus=()=>isOpen()?`<span class="open on">${t("openNow")}</span>`:`<span class="open">${t("closedNow")}</span>`;
+const ADDR_ICO={home:'<path d="M3 11l9-7 9 7v9H3z"/>',work:'<path d="M4 8h16v12H4zM9 8V5h6v3"/>',other:'<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/>'};
+const aico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ADDR_ICO[k]||ADDR_ICO.other}</svg>`;
+const HEART=on=>`<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="${on?"#c0303a":"rgba(255,255,255,.9)"}" stroke="${on?"#c0303a":"#8b1a1e"}" stroke-width="1.6"/></svg>`;
 const cartList=()=>Object.entries(S.cart).filter(([,n])=>n>0).map(([id,n])=>({i:byId(id),n})).filter(x=>x.i);
 const cartSum=()=>cartList().reduce((a,x)=>a+x.i.price*x.n,0);
 const cartN=()=>cartList().reduce((a,x)=>a+x.n,0);
@@ -249,14 +309,14 @@ function tabs(){
   $("#tabs").innerHTML=["home","menu","gems","ord","prof"].map(k=>`<button type="button" data-tab="${k}" class="${tab===k?"on":""}">${ico(k)}<span class="tl">${t(k==="ord"?"ordS":k)}</span>${k==="menu"&&cartN()?`<span class="bd">${cartN()}</span>`:""}</button>`).join("");
 }
 function top(){
-  return `<div class="top"><div class="row"><img class="logo" src="${LOGO}" alt="Puri"><button type="button" class="gem" data-tab="gems">${GEM}${S.gems}</button></div>
+  return `<div class="top"><div class="row"><img class="logo" src="${LOGO}" alt="Puri"><button type="button" class="gem" data-tab="gems">${GEM}${S.gems}</button><button type="button" class="bell" data-inbox="1" aria-label="${t("inbox")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>${unread()?`<span class="bd">${unread()}</span>`:""}</button></div>
   <div class="mode"><button type="button" data-mode="del" class="${S.mode==="del"?"on":""}">${t("del")}</button><button type="button" data-mode="pick" class="${S.mode==="pick"?"on":""}">${t("pick")}</button></div>
-  <button type="button" class="addr" data-br="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b1a1e" stroke-width="2"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>${S.mode==="del"?`<span><b>${t("addr")}</b></span>`:`<span>${t("from")}: <b>${esc(BR[S.branch][S.lang])}</b></span>`}</button></div>`;
+  <button type="button" class="addr" data-br="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b1a1e" stroke-width="2"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>${S.mode==="del"?(S.addrs[S.addrSel]?`<span><b>${esc(t("l_"+S.addrs[S.addrSel].lbl))}</b> · ${esc(S.addrs[S.addrSel].text)}</span>`:`<span><b>${t("addr")}</b></span>`):`<span>${t("from")}: <b>${esc(BR[S.branch][S.lang])}</b></span>`}<span style="margin-left:auto;color:var(--a)">›</span></button></div>`;
 }
 function card(i){
   const n=S.cart[i.id]||0;
-  return `<div class="it"><button type="button" data-open="${i.id}" style="text-align:left"><img src="${img(i.img)}" alt="" loading="lazy"><div class="b"><span class="n">${esc(nm(i))}</span>${i.note?`<span class="note">${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}</div></button>
-  <div class="b" style="padding-top:0"><b class="pr">${fmt(i.price)}</b>${n?`<span class="qty wide"><button type="button" data-dec="${i.id}" aria-label="−">−</button><b>${n}</b><button type="button" data-inc="${i.id}" aria-label="+">+</button></span>`:`<button type="button" class="plus wide" data-inc="${i.id}" aria-label="${t("add")}"><span>+</span>${t("add")}</button>`}</div></div>`;
+  return `<div class="it"><button type="button" class="favb" data-fav="${i.id}" aria-label="♥">${HEART(S.fav.includes(i.id))}</button><button type="button" data-open="${i.id}" style="text-align:left"><img src="${img(i.img)}" alt="" loading="lazy"><div class="b"><span class="n">${esc(nm(i))}</span>${i.note?`<span class="note">${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}</div></button>
+  <div class="b" style="padding-top:0"><b class="pr">${fmt(i.price)}${i.old?` <s class="old">${fmt(i.old)}</s>`:""}</b>${n?`<span class="qty wide"><button type="button" data-dec="${i.id}" aria-label="−">−</button><b>${n}</b><button type="button" data-inc="${i.id}" aria-label="+">+</button></span>`:`<button type="button" class="plus wide" data-inc="${i.id}" aria-label="${t("add")}"><span>+</span>${t("add")}</button>`}</div></div>`;
 }
 function goBar(){return cartN()?`<button type="button" class="go" data-cart="1"><span>${t("cart")} · ${cartN()}</span><span>${fmt(cartSum())}</span></button>`:""}
 function V_login(){
@@ -266,9 +326,24 @@ function V_login(){
   <span class="note">${L.uz.code}</span>
   <button type="button" class="btn" style="width:100%;margin:0" data-login="1">Kiriş / Войти</button></div>`;
 }
+const SLIDES=()=>[
+ {tag:t("tagPromo"),img:PROMO_IMG.p11,pos:"top",tt:t("p11"),st:t("p11s"),act:'data-promo="p11"'},
+ {tag:"Set",img:img("promo/set1"),tt:nm(byId("set1")),st:`${fmt(55000)} <s>${fmt(72000)}</s>`,act:'data-open="set1"'},
+ {tag:"Set",img:img("promo/set2"),tt:nm(byId("set2")),st:`${fmt(50000)} <s>${fmt(63000)}</s>`,act:'data-open="set2"'},
+ {tag:t("tagLoy"),img:img("img/x1.jpg"),tt:t("b1"),st:t("b1s"),act:'data-tab="gems"',loy:1}];
+let mkI=0,mkT=null;
+function mk(){const sl=SLIDES();return `<div class="mk"><div class="mkw" id="mkw">${sl.map((x,i)=>`<button type="button" class="mks ${x.loy?"loy":""}" ${x.act}><img src="${x.img}" alt="" style="object-position:${x.pos||"center"}"><span class="mkt">${esc(x.tag)}</span><span class="mkc"><b>${esc(x.tt)}</b><span>${x.st}</span></span></button>`).join("")}</div><div class="dots" id="dots">${sl.map((_,i)=>`<i class="${i===mkI?"on":""}"></i>`).join("")}</div></div>`}
+function loy(){const goal=Math.max(10,Math.ceil((S.gems+1)/10)*10);return `<button type="button" class="loyc" data-tab="gems"><span class="lg">${GEM}</span><span class="lt"><b>${t("loyT")}</b><span>${S.gems} ${t("gemN")} · ${t("loyS")}</span><span class="lb"><i style="width:${Math.min(100,S.gems/goal*100)}%"></i></span></span><span class="lgo">›</span></button>`}
+function mkStart(){clearInterval(mkT);const w=document.getElementById("mkw");if(!w)return;
+  w.onscroll=()=>{const i=Math.round(w.scrollLeft/w.clientWidth);if(i!==mkI){mkI=i;document.querySelectorAll("#dots i").forEach((d,k)=>d.classList.toggle("on",k===i))}};
+  w.scrollLeft=mkI*w.clientWidth;
+  mkT=setInterval(()=>{const w=document.getElementById("mkw");if(!w||tab!=="home"){clearInterval(mkT);return}const n=w.children.length;w.scrollTo({left:((mkI+1)%n)*w.clientWidth,behavior:"smooth"})},4000)}
+const INBOX=()=>[{k:"p11",tt:t("p11"),st:t("p11s"),img:PROMO_IMG.p11,act:'data-promo="p11"'},{k:"set1",tt:nm(byId("set1")),st:`${fmt(55000)} · ${t("insteadOf")} ${fmt(72000)}`,img:img("promo/set1"),act:'data-open="set1"'},{k:"set2",tt:nm(byId("set2")),st:`${fmt(50000)} · ${t("insteadOf")} ${fmt(63000)}`,img:img("promo/set2"),act:'data-open="set2"'},{k:"loy",tt:t("b1"),st:t("how1"),img:img("img/x1.jpg"),act:'data-tab="gems"'}];
+const unread=()=>INBOX().filter(x=>!(S.read||[]).includes(x.k)).length;
+function V_inbox(){S.read=INBOX().map(x=>x.k);save();return `<div class="card" style="margin:0;padding:16px"><b style="font-size:18px">${t("inbox")}</b>${INBOX().map(x=>`<button type="button" class="li inb" ${x.act}><img src="${x.img}" alt=""><span class="t"><b>${esc(x.tt)}</b>${x.st}</span></button>`).join("")}<span class="mark" style="justify-self:start">${t("adminNote")}</span></div>`}
 function V_home(){
   const pop=["x1","h1","g2","x2","h4","g1"].map(byId).filter(Boolean);
-  return top()+`<div class="ban"><div><img src="${img("img/x1.jpg")}" alt=""><b>${t("b1")}</b><span>${t("b1s")}</span></div><div><img src="${img("img/h1.jpg")}" alt=""><b>${t("b2")}</b><span>${t("b2s")}</span></div></div>
+  return top()+mk()+loy()+`
   <div class="chips">${M.cats.map(c=>`<button type="button" data-cat="${c.id}">${esc(cn(c))}</button>`).join("")}</div>
   <h2>${t("pop")}</h2><div class="grid">${pop.map(card).join("")}</div>`+goBar();
 }
@@ -284,7 +359,7 @@ function V_cart(){
   const s=cartSum();
   return `<h2>${t("cart")}</h2><div class="card">${c.map(x=>`<div class="li"><img src="${img(x.i.img)}" alt=""><div class="t"><b>${esc(nm(x.i))}</b>${fmt(x.i.price)}</div><span class="qty"><button type="button" data-dec="${x.i.id}">−</button><b>${x.n}</b><button type="button" data-inc="${x.i.id}">+</button></span></div>`).join("")}</div>
   <div class="card"><div class="mode"><button type="button" data-mode="del" class="${S.mode==="del"?"on":""}">${t("del")}</button><button type="button" data-mode="pick" class="${S.mode==="pick"?"on":""}">${t("pick")}</button></div>
-  ${S.mode==="del"?`<label class="fld">${t("adr")}<input id="adr" placeholder="${t("adrPh")}"></label><span class="note">${t("delNote")}</span>`:Object.keys(BR).map(k=>`<button type="button" class="opt ${S.branch===k?"on":""}" data-branch="${k}"><span class="dot"></span>${esc(BR[k][S.lang])}</button>`).join("")}</div>
+  ${S.mode==="del"?(S.addrs[S.addrSel]?`<div class="li"><span class="aic">${aico(S.addrs[S.addrSel].lbl)}</span><div class="t"><b>${esc(t("l_"+S.addrs[S.addrSel].lbl))}</b>${esc(S.addrs[S.addrSel].text)}</div><button type="button" class="lnk" data-addr="1">${t("change")}</button></div><span class="note">${t("delNote")}</span>`:`<label class="fld">${t("adr")}<input id="adr" placeholder="${t("adrPh")}"></label><span class="note">${t("delNote")}</span>`):Object.keys(BR).map(k=>`<button type="button" class="opt ${S.branch===k?"on":""}" data-branch="${k}"><span class="dot"></span><span style="flex:1">${esc(BR[k][S.lang])}</span>${brStatus()}</button>`).join("")}</div>
   <div class="card"><b>${t("pay")}</b>${[["click","Click"],["payme","Payme"],["cash",t("cash")]].map(([k,n])=>`<button type="button" class="opt ${pay===k?"on":""}" data-pay="${k}"><span class="dot"></span>${n}</button>`).join("")}</div>
   <div class="card"><div class="sum"><span>${t("total")}</span><b>${fmt(s)}</b></div><div class="sum"><span class="row" style="gap:6px"><span style="width:18px;height:18px;display:inline-block">${GEM}</span>${t("earn")}</span><b>+${earn(s)} ${t("gemN")}</b></div><span class="mark" style="justify-self:start">${t("sample")}: 1 / ${rate().toLocaleString("ru-RU")} ${t("sum")}</span></div>
   <button type="button" class="btn" data-order="1">${t("order")} · ${fmt(s)}</button>`;
@@ -336,13 +411,23 @@ function V_track(){
   ${o.mode==="del"&&o.step>=3?`<div class="card courier"><span class="av">${ico("prof")}</span><div class="t"><b>${t("courier")}</b><span class="note">${t("courierInfo")}</span></div><button type="button" class="callb" aria-label="${t("call")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button></div>`:""}
   <div class="card"><b>${t("track")}</b>${steps(o)}<span class="mark" style="justify-self:start">${t("timesNote")}</span></div>
   <div class="card"><b>${t("yourOrder")}</b>${o.items.map(x=>{const i=byId(x[0]);return i?`<div class="sum"><span>${esc(nm(i))} × ${x[1]}</span><b>${fmt(i.price*x[1])}</b></div>`:""}).join("")}<div class="sum" style="border-top:1px solid var(--line);padding-top:8px"><span>${t("total")}</span><b>${fmt(o.sum)}</b></div><div class="sum"><span>${t("earn")}</span><b style="color:var(--a2)">+${o.gems} ${t("gemN")}</b></div></div>
+  ${o.step===k.length-1?rateCard(o):""}
   ${o.step<k.length-1?`<button type="button" class="btn ghost" data-next="1">${t("next")}</button>`:`<button type="button" class="btn ghost" data-rep="${S.orders.indexOf(o)}">${t("rep")}</button>`}`;
 }
+function stars(n,act){return `<span class="stars">${[1,2,3,4,5].map(i=>act?`<button type="button" data-star="${i}" class="${i<=n?"on":""}" aria-label="${i}">★</button>`:`<i class="${i<=n?"on":""}">★</i>`).join("")}</span>`}
+function rateCard(o){if(o.rate)return `<div class="card rate"><b>${t("rateThx")}</b>${stars(o.rate.n)}${o.rate.chips.length?`<span class="note">${o.rate.chips.map(c=>t(c)).join(" · ")}</span>`:""}</div>`;
+  return `<div class="card rate"><b>${t("rateQ")}</b>${stars(rateTmp.n,1)}<div class="rchips">${["rc1","rc2","rc3","rc4","rc5"].map(c=>`<button type="button" data-chip="${c}" class="${rateTmp.chips.includes(c)?"on":""}">${t(c)}</button>`).join("")}</div><label class="fld">${t("rateCom")}<input id="rcom"></label><button type="button" class="btn" style="margin:0;width:100%" data-ratesend="${o.no}" ${rateTmp.n?"":"disabled"}>${t("rateSend")}</button></div>`}
+function V_addr(){return `<div class="card" style="margin:0;padding:16px"><b style="font-size:18px">${t("myAddr")}</b>${S.addrs.map((a,ix)=>`<button type="button" class="opt ${S.addrSel===ix?"on":""}" data-pickaddr="${ix}"><span class="dot"></span><span class="aic">${aico(a.lbl)}</span><span style="flex:1;text-align:left"><b>${esc(t("l_"+a.lbl))}</b><br><span class="note">${esc(a.text)}</span></span></button>`).join("")}
+  <b>${t("newAddr")}</b><div class="rchips">${["home","work","other"].map(l=>`<button type="button" data-lbl="${l}" class="${newLbl===l?"on":""}">${t("l_"+l)}</button>`).join("")}</div>
+  <label class="fld">${t("adr")}<input id="naddr" placeholder="${t("adrPh")}"></label><button type="button" class="btn" style="margin:0;width:100%" data-saveaddr="1">${t("save")}</button></div>`}
+function V_brs(){return `<div class="card" style="margin:0;padding:16px"><b style="font-size:18px">${t("chooseBr")}</b>${Object.keys(BR).map(k=>`<button type="button" class="opt ${S.branch===k?"on":""}" data-branch="${k}" data-closesheet="1"><span class="dot"></span><span style="flex:1;text-align:left"><b>${esc(BR[k][S.lang])}</b><br><span class="note">${t("hours")} · ${BR[k].ph}</span></span>${brStatus()}</button>`).join("")}</div>`}
+function V_p11(){return `<img src="${PROMO_IMG.p11}" alt="" style="aspect-ratio:auto"><div class="card" style="margin:0;padding:16px"><b style="font-size:20px">${t("p11")}</b><span class="note">${t("p11s")}</span><button type="button" class="btn" style="margin:6px 0 0;width:100%" data-cat="issiq">${t("toHot")}</button></div>`}
+function sheet(html){$("#sheetIn").innerHTML=html;$("#sheet").hidden=false}
 function V_ord(){
   if(!S.orders.length)return `<h2>${t("ord")}</h2><div class="empty">${t("noOrd")}<button type="button" class="btn" data-tab="menu">${t("toMenu")}</button></div>`;
   return `<h2>${t("ord")}</h2>`+S.orders.map((o,ix)=>{const k=KEYS(o),done=o.step===k.length-1;return `<div class="card"><div class="sum"><b>№ ${o.no}</b><span class="pill ${done?"":"live"}">${t(k[o.step])}</span></div>
   <span class="note">${esc(o.when)} · ${o.items.map(x=>esc(nm(byId(x[0])||{name:"",ru:""}))+" × "+x[1]).join(", ")}</span>
-  <div class="sum"><span>${fmt(o.sum)}</span><b style="color:var(--a2)">+${o.gems} ${t("gemN")}</b></div>
+  <div class="sum"><span>${fmt(o.sum)}${o.rate?" · "+stars(o.rate.n):""}</span><b style="color:var(--a2)">+${o.gems} ${t("gemN")}</b></div>
   <div class="lang"><button type="button" class="btn ${done?"ghost":""}" style="margin:0;width:100%;padding:12px" data-track="${o.no}">${t("trackBtn")}</button><button type="button" class="btn ghost" style="margin:0;width:100%;padding:12px" data-rep="${ix}">${t("rep")}</button></div></div>`}).join("");
 }
 function V_gems(){
@@ -355,12 +440,14 @@ function V_gems(){
 function V_prof(){
   return `<div class="card" style="margin-top:16px"><div class="row"><span style="width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--a)">${ico("prof")}</span><div><b>${esc(S.phone||"+998")}</b><div class="note">${t("about")}</div></div></div></div>
   <div class="card"><b>${t("lang")}</b><div class="lang"><button type="button" class="opt ${S.lang==="uz"?"on":""}" data-setlang="uz"><span class="dot"></span>Õzbekça</button><button type="button" class="opt ${S.lang==="ru"?"on":""}" data-setlang="ru"><span class="dot"></span>Русский</button></div></div>
-  <div class="card"><b>${t("br")}</b>${Object.values(BR).map(b=>`<div class="li"><div class="t"><b>${esc(b[S.lang])}</b>${t("hours")}<br>${b.ph}</div></div>`).join("")}</div>`;
+  <div class="card"><b>${t("fav")}</b>${S.fav.length?`<div class="grid" style="padding:0">${S.fav.map(byId).filter(Boolean).map(card).join("")}</div>`:`<span class="note">${t("noFav")}</span>`}</div>
+  <div class="card"><div class="sum"><b>${t("myAddr")}</b><button type="button" class="lnk" data-addr="1">+ ${t("newAddr")}</button></div>${S.addrs.length?S.addrs.map((a,ix)=>`<div class="li"><span class="aic">${aico(a.lbl)}</span><div class="t"><b>${esc(t("l_"+a.lbl))}</b>${esc(a.text)}</div></div>`).join(""):`<span class="note">${t("addrPh")}</span>`}</div>
+  <div class="card"><b>${t("br")}</b>${Object.values(BR).map(b=>`<div class="li"><div class="t"><b>${esc(b[S.lang])}</b>${t("hours")} · ${b.ph}<div style="margin-top:4px">${brStatus()}</div></div></div>`).join("")}</div>`;
 }
 function V_item(id){
   const i=byId(id);if(!i)return"";
   return `<img src="${img(i.img)}" alt=""><div class="card" style="margin:0;padding:16px"><b style="font-size:20px">${esc(nm(i))}</b>${i.note?`<span class="note">${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}
-  <div class="sum"><b style="font-size:18px">${fmt(i.price)}</b><span class="gem" style="margin:0">${GEM}+${earn(i.price)}</span></div>
+  <div class="sum"><b style="font-size:18px">${fmt(i.price)}${i.old?` <s class="old">${fmt(i.old)}</s>`:""}</b><span class="row" style="gap:8px"><button type="button" class="favb st" data-fav="${i.id}" data-keep="1" aria-label="♥">${HEART(S.fav.includes(i.id))}</button><span class="gem" style="margin:0">${GEM}+${earn(i.price)}</span></span></div>
   <button type="button" class="btn" style="margin:6px 0 0;width:100%" data-inc="${i.id}" data-close="1">${t("add")}</button></div>`;
 }
 function curOrder(){return S.orders.find(x=>x.no===trackNo)}
@@ -379,7 +466,7 @@ function render(){
   if(!S.lang){v.innerHTML=V_login();v.style.display="flex";return}
   v.style.display="";
   v.innerHTML=({home:V_home,menu:V_menu,cart:V_cart,ord:V_ord,gems:V_gems,prof:V_prof,track:V_track})[tab]();
-  placeCourier();
+  placeCourier();if(tab==="home")mkStart();
   v.scrollTop=y;
 }
 function go(k){tab=k;$("#v").scrollTop=0;render();const v=$("#v");v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter")}
@@ -390,17 +477,27 @@ document.addEventListener("click",e=>{
   if(d.lang){loginLang=d.lang;document.querySelectorAll("[data-lang]").forEach(x=>x.classList.toggle("on",x===b));return}
   if(d.login){S.lang=loginLang;S.phone=($("#ph")?.value||"").trim();save();go("home");return}
   if(d.tab){$("#sheet").hidden=true;go(d.tab);return}
-  if(d.cat){cat=d.cat;q="";go("menu");return}
+  if(d.cat){$("#sheet").hidden=true;cat=d.cat;q="";go("menu");return}
   if(d.mode){S.mode=d.mode;save();render();return}
-  if(d.br){S.mode="pick";S.branch=S.branch==="yun"?"chim":"yun";save();render();return}
-  if(d.branch){S.branch=d.branch;save();render();return}
+  if(d.br){sheet(S.mode==="del"?V_addr():V_brs());return}
+  if(d.addr){sheet(V_addr());return}
+  if(d.lbl){newLbl=d.lbl;const v=$("#naddr").value;sheet(V_addr());$("#naddr").value=v;return}
+  if(d.saveaddr){const v=($("#naddr").value||"").trim();if(!v){$("#naddr").focus();return}S.addrs.push({lbl:newLbl,text:v});S.addrSel=S.addrs.length-1;save();$("#sheet").hidden=true;render();return}
+  if(d.pickaddr){S.addrSel=+d.pickaddr;save();$("#sheet").hidden=true;render();return}
+  if(d.promo){sheet(V_p11());return}
+  if(d.inbox){sheet(V_inbox());render();return}
+  if(d.fav){const ix=S.fav.indexOf(d.fav);if(ix<0){S.fav.push(d.fav);toast(t("favAdd"))}else S.fav.splice(ix,1);save();if(d.keep){b.innerHTML=HEART(S.fav.includes(d.fav))}render();return}
+  if(d.star){rateTmp.n=+d.star;render();return}
+  if(d.chip){const ix=rateTmp.chips.indexOf(d.chip);ix<0?rateTmp.chips.push(d.chip):rateTmp.chips.splice(ix,1);render();return}
+  if(d.ratesend){const o=S.orders.find(x=>x.no===+d.ratesend);o.rate={n:rateTmp.n,chips:rateTmp.chips.slice(),c:($("#rcom")||{}).value||""};rateTmp={n:0,chips:[]};save();render();toast(t("rateThx"));return}
+  if(d.branch){S.branch=d.branch;S.mode="pick";save();if(d.closesheet)$("#sheet").hidden=true;render();return}
   if(d.pay){pay=d.pay;render();return}
   if(d.open){$("#sheetIn").innerHTML=V_item(d.open);$("#sheet").hidden=false;return}
   if(d.inc){S.cart[d.inc]=(S.cart[d.inc]||0)+1;save();if(d.close){$("#sheet").hidden=true;toast(t("added"))}render();const g=$(".go");if(g)g.classList.add("bump");return}
   if(d.dec){S.cart[d.dec]=Math.max(0,(S.cart[d.dec]||0)-1);save();render();return}
   if(d.cart){go("cart");return}
   if(d.order){
-    const c=cartList(),s=cartSum(),g=earn(s),now=new Date();
+    const c=cartList(),s=cartSum(),g=earn(s),now=new Date();const ta=$("#adr");if(S.mode==="del"&&ta&&ta.value.trim()){S.addrs.push({lbl:"other",text:ta.value.trim()});S.addrSel=S.addrs.length-1}
     const when=now.toLocaleDateString("ru-RU")+" "+now.toTimeString().slice(0,5);
     const no=1000+S.orders.length+1;
     S.orders.unshift({no,when,t0:now.getTime(),items:c.map(x=>[x.i.id,x.n]),sum:s,gems:g,mode:S.mode,step:0});
