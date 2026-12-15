@@ -6,7 +6,7 @@
 <title>Puri ilovasi namunasi</title>
 <meta name="claude:search" content="Clickable phone prototype of a restaurant ordering app with a promo banner carousel, loyalty card, saved addresses, favourites and ratings for a Georgian khinkali and khachapuri place. Browse the menu, add dishes to a cart, choose delivery or pickup, pay, track the order and collect loyalty crystals. Shown inside a phone frame with a short guide beside it, in Uzbek and Russian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a shipped food app, warm and confident, nothing toy-like.
    IDEA: the Puri restaurant counter in your pocket: menu, cart, crystals.
@@ -273,6 +273,40 @@ h2{font-size:18px;letter-spacing:-.01em;margin:20px 16px 10px}
 .dots i.on{background:#111}
 .chips button.on{background:var(--y);border-color:var(--y);color:#111}
 .stars .on{color:var(--y2)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px}.brand b{font-size:16px;letter-spacing:.02em}
+.lgm{width:34px;height:34px;border-radius:10px;background:var(--y);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:20px;color:#111}
+.hero2{margin:12px 16px 0;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#141414;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.hero2 .hp{position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,214,10,.28),transparent 45%),radial-gradient(circle at 10% 110%,rgba(255,255,255,.10),transparent 50%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)}
+.hero2 .hc{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:5px}
+.hn{font-size:34px;letter-spacing:.04em;line-height:1}
+.hs{font-size:14px;opacity:.85}
+.hm{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.9}.hm i{width:4px;height:4px;border-radius:50%;background:#fff;opacity:.6}
+.hk{display:flex;align-items:center;gap:6px;color:var(--y);font-weight:800;font-size:13px}.hk svg{width:16px;height:16px}
+.seclink.green{color:#1f7a4a}
+.oi{width:56px;height:56px;border-radius:14px;background:#fff6c7;color:#111;display:grid;place-items:center}
+.oi.big{width:64px;height:64px}
+.oh{grid-template-columns:56px 1fr}
+.otag{color:#c27c00}
+.chips.sticky{position:sticky;top:60px;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:10px}
+.ch{display:flex;align-items:baseline;gap:8px;font-size:17px;margin:20px 16px 6px}.ch small{color:var(--mut);font-size:12px;font-weight:700}
+.rlist{margin:0 16px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rw{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}
+.rt{flex:1;text-align:left;display:grid;gap:3px}
+.rt b{font-size:15px;line-height:1.25}.rt>span{font-size:12.5px;color:var(--mut)}
+.rp{margin-top:4px;font-size:14px;color:#111!important}.rp s{color:var(--mut);font-size:12px}
+.ra{display:flex;align-items:center;gap:8px}
+.favs{width:32px;height:32px;border-radius:50%;color:#c7c7cc;font-size:18px;line-height:1}.favs.on{color:#111}
+.add2{width:40px;height:40px;border-radius:12px;background:var(--y);font-size:24px;font-weight:600;line-height:1;color:#111}
+.q2{display:flex;align-items:center;background:var(--y);border-radius:12px;height:40px}
+.q2 button{width:34px;height:40px;font-size:20px;font-weight:700}.q2 b{min-width:18px;text-align:center}
+.go{display:flex;align-items:center;justify-content:space-between;bottom:88px}
+.go>span:first-child{display:flex;align-items:center;gap:8px}
+.grab{justify-self:center;width:40px;height:5px;border-radius:3px;background:#e0e0e4;margin:-6px 0 4px}
+.sheet .in{border-radius:26px 26px 0 0}
+nav.tabs button.on{background:transparent;color:#111}
+nav.tabs button.on svg{stroke-width:2.4}
 @media(max-width:860px){.side{display:none}}
 @media(max-width:460px){body{padding:0}.phone{width:100%;height:100%;aspect-ratio:auto}.frame{display:none}.scr{inset:0;width:100%;height:100%;border-radius:0}.sb{display:none}}
 </style>
@@ -328,7 +362,7 @@ track:"Buyurtma holati",next:"Keyingi holat (sinov)",ordS:"Buyurtma",notif:"Puri
 how1:"Har xarid uçun kristall beriladi: ilova, sayt va Telegram botda bitta hisob.",rew:"Mukofotlar",rewT:"tez orada maʼlum qilinadi",hist:"Kristallar tarixi",noHist:"Birinçi buyurtmadan keyin şu yerda kõrinadi",
 lvl:"Daraja",br:"Filiallar",hours:"Har kuni 10:00–22:00",call:"Qõnğiroq",lang:"Til",fav:"Sevimlilar",about:"Puri: xinkali, xaçapuri va gruzin taomlari",
 welcome:"Xinkali va xaçapuri, issiq-issiq",login:"Kiriş",code:"Telefoniñizga SMS kod keladi (sinovda kod şart emas)",added:"Savatga qõşildi",b1:"Har xariddan Puri kristali",b1s:"Yiğiñ va sovğaga almaştiriñ",b2:"Peçdan tõğri",b2s:"Xaçapuri va xinkali",
-done:"Buyurtma qabul qilindi!",cfg:"Qoida hali belgilanmagan",sample:"Namuna",promos:"Aksiyalar",offers:"Aksiyalar va takliflar",vids:"Puri videolari",vidN:"ta video",vidAdmin:"Videolarni admin paneldan qõşasiz",v1t:"1+1 aksiyasi",v2t:"Ikkinçisi sovğa",p11d:"Ikkinçisini sovğaga oling",activeT:"Faol buyurtma",pastT:"Avvalgi buyurtmalar",noActive:"Hozirça faol buyurtma yõq",noActiveD:"Buyurtma berganiñizdan keyin tayyorlaniş, kuryer va yetib keliş vaqti şu yerda kõrinadi.",tagPromo:"Aksiya",tagLoy:"Sodiqlik",loyT:"Puri kristallari",loyS:"har xariddan yiğiladi",inbox:"Aksiya va yañiliklar",insteadOf:"õrniga",adminNote:"Bannerlar va xabarlarni admin paneldan õzgartirasiz",p11:"1+1 aksiyasi",p11s:"Barça issiq ovqatlar uçun",toHot:"Issiq taomlarga õtiş",myAddr:"Manzillarim",newAddr:"Yañi manzil",save:"Saqlaş",l_home:"Uy",l_work:"Iş",l_other:"Boşqa",chooseBr:"Filialni tanlañ",openNow:"Oçiq · 22:00 gaça",closedNow:"Yopiq · 10:00 da oçiladi",noFav:"Yoqqan taomlarni ♥ bilan belgilañ",rateQ:"Buyurtma qanday bõldi?",rateSend:"Baho yuboriş",rateThx:"Rahmat! Fikriñiz biz uçun muhim",rc1:"Mazali",rc2:"Tez yetkazildi",rc3:"Issiq keldi",rc4:"Qadoq yaxşi",rc5:"Kuryer xuşmuomala",rateCom:"Izoh (ixtiyoriy)",change:"Õzgartiriş",favAdd:"Sevimlilarga qõşildi"},
+done:"Buyurtma qabul qilindi!",cfg:"Qoida hali belgilanmagan",sample:"Namuna",promos:"Aksiyalar",offers:"Aksiyalar va takliflar",gemsS:"kristall",about2:"Xinkali · Xaçapuri · Gruzin oşxonasi",openS:"Hozir oçiq",closedS:"Hozir yopiq",heroK:"Har xariddan Puri kristali",loyLink:"Kristall kabinetim",addSet:"Savatga qõşiş",nothing:"Heç narsa topilmadi",vids:"Puri videolari",vidN:"ta video",vidAdmin:"Videolarni admin paneldan qõşasiz",v1t:"1+1 aksiyasi",v2t:"Ikkinçisi sovğa",p11d:"Ikkinçisini sovğaga oling",activeT:"Faol buyurtma",pastT:"Avvalgi buyurtmalar",noActive:"Hozirça faol buyurtma yõq",noActiveD:"Buyurtma berganiñizdan keyin tayyorlaniş, kuryer va yetib keliş vaqti şu yerda kõrinadi.",tagPromo:"Aksiya",tagLoy:"Sodiqlik",loyT:"Puri kristallari",loyS:"har xariddan yiğiladi",inbox:"Aksiya va yañiliklar",insteadOf:"õrniga",adminNote:"Bannerlar va xabarlarni admin paneldan õzgartirasiz",p11:"1+1 aksiyasi",p11s:"Barça issiq ovqatlar uçun",toHot:"Issiq taomlarga õtiş",myAddr:"Manzillarim",newAddr:"Yañi manzil",save:"Saqlaş",l_home:"Uy",l_work:"Iş",l_other:"Boşqa",chooseBr:"Filialni tanlañ",openNow:"Oçiq · 22:00 gaça",closedNow:"Yopiq · 10:00 da oçiladi",noFav:"Yoqqan taomlarni ♥ bilan belgilañ",rateQ:"Buyurtma qanday bõldi?",rateSend:"Baho yuboriş",rateThx:"Rahmat! Fikriñiz biz uçun muhim",rc1:"Mazali",rc2:"Tez yetkazildi",rc3:"Issiq keldi",rc4:"Qadoq yaxşi",rc5:"Kuryer xuşmuomala",rateCom:"Izoh (ixtiyoriy)",change:"Õzgartiriş",favAdd:"Sevimlilarga qõşildi"},
 ru:{home:"Главная",menu:"Меню",gems:"Кристаллы",ord:"Заказы",prof:"Профиль",del:"Доставка",pick:"Самовывоз",addr:"Выберите адрес",from:"Филиал",gemN:"кристаллов",
 sum:"сум",add:"В корзину",cart:"Корзина",total:"Итого",go:"Оформить",pop:"Любимые блюда гостей",search:"Поиск блюд",empty:"Корзина пока пуста",toMenu:"Перейти в меню",
 pay:"Способ оплаты",cash:"Наличные / карта",order:"Заказать",name:"Ваше имя",phone:"Телефон",adr:"Адрес",adrPh:"Улица, дом, квартира, ориентир",
@@ -337,7 +371,7 @@ track:"Статус заказа",next:"Следующий статус (тес�
 how1:"Кристаллы начисляются за каждую покупку: один счёт в приложении, на сайте и в Telegram-боте.",rew:"Награды",rewT:"скоро объявим",hist:"История кристаллов",noHist:"Появится после первого заказа",
 lvl:"Уровень",br:"Филиалы",hours:"Ежедневно 10:00–22:00",call:"Позвонить",lang:"Язык",fav:"Избранное",about:"Puri: хинкали, хачапури и грузинская кухня",
 welcome:"Хинкали и хачапури, горячие",login:"Войти",code:"На телефон придёт SMS-код (в тесте не нужен)",added:"Добавлено в корзину",b1:"Кристаллы Puri за каждую покупку",b1s:"Копите и обменивайте на подарки",b2:"Прямо из печи",b2s:"Хачапури и хинкали",
-done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример",promos:"Акции",offers:"Акции и предложения",vids:"Видео Puri",vidN:"видео",vidAdmin:"Видео добавляются в админ-панели",v1t:"Акция 1+1",v2t:"Второе в подарок",p11d:"Второе в подарок",activeT:"Активный заказ",pastT:"Прошлые заказы",noActive:"Активных заказов пока нет",noActiveD:"После заказа здесь появятся приготовление, курьер и время доставки.",tagPromo:"Акция",tagLoy:"Лояльность",loyT:"Кристаллы Puri",loyS:"копятся с каждой покупки",inbox:"Акции и новости",insteadOf:"вместо",adminNote:"Баннеры и сообщения меняются в админ-панели",p11:"Акция 1+1",p11s:"На все горячие блюда",toHot:"К горячим блюдам",myAddr:"Мои адреса",newAddr:"Новый адрес",save:"Сохранить",l_home:"Дом",l_work:"Работа",l_other:"Другое",chooseBr:"Выберите филиал",openNow:"Открыто · до 22:00",closedNow:"Закрыто · откроется в 10:00",noFav:"Отмечайте любимые блюда ♥",rateQ:"Как вам заказ?",rateSend:"Отправить оценку",rateThx:"Спасибо! Ваше мнение важно для нас",rc1:"Вкусно",rc2:"Быстро доставили",rc3:"Пришло горячим",rc4:"Хорошая упаковка",rc5:"Вежливый курьер",rateCom:"Комментарий (необязательно)",change:"Изменить",favAdd:"Добавлено в избранное"}};
+done:"Заказ принят!",cfg:"Правило не задано",sample:"Пример",promos:"Акции",offers:"Акции и предложения",gemsS:"кристалл",about2:"Хинкали · Хачапури · Грузинская кухня",openS:"Сейчас открыто",closedS:"Сейчас закрыто",heroK:"Кристаллы Puri за каждую покупку",loyLink:"Мои кристаллы",addSet:"В корзину",nothing:"Ничего не найдено",vids:"Видео Puri",vidN:"видео",vidAdmin:"Видео добавляются в админ-панели",v1t:"Акция 1+1",v2t:"Второе в подарок",p11d:"Второе в подарок",activeT:"Активный заказ",pastT:"Прошлые заказы",noActive:"Активных заказов пока нет",noActiveD:"После заказа здесь появятся приготовление, курьер и время доставки.",tagPromo:"Акция",tagLoy:"Лояльность",loyT:"Кристаллы Puri",loyS:"копятся с каждой покупки",inbox:"Акции и новости",insteadOf:"вместо",adminNote:"Баннеры и сообщения меняются в админ-панели",p11:"Акция 1+1",p11s:"На все горячие блюда",toHot:"К горячим блюдам",myAddr:"Мои адреса",newAddr:"Новый адрес",save:"Сохранить",l_home:"Дом",l_work:"Работа",l_other:"Другое",chooseBr:"Выберите филиал",openNow:"Открыто · до 22:00",closedNow:"Закрыто · откроется в 10:00",noFav:"Отмечайте любимые блюда ♥",rateQ:"Как вам заказ?",rateSend:"Отправить оценку",rateThx:"Спасибо! Ваше мнение важно для нас",rc1:"Вкусно",rc2:"Быстро доставили",rc3:"Пришло горячим",rc4:"Хорошая упаковка",rc5:"Вежливый курьер",rateCom:"Комментарий (необязательно)",change:"Изменить",favAdd:"Добавлено в избранное"}};
 const t=k=>L[S.lang||"uz"][k];
 const nm=i=>S.lang==="ru"?i.ru:i.name, cn=c=>S.lang==="ru"?c.name_ru:c.name;
 const fmt=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" "+t("sum");
@@ -584,6 +618,56 @@ document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;con
 $("#rate").value=st.get("puriapp_rate","10000");
 $("#reset").addEventListener("click",()=>{S={lang:null,cart:{},orders:[],gems:0,hist:[],mode:"del",branch:"yun",fav:[]};save();tab="home";render();splash()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").hidden=true});
+
+/* ===== v2 layout (reference style, no food photos) ===== */
+const CUP=`<span class="lgm">P</span>`;
+const MONO=n=>`<span class="mono">${n.toLocaleString("ru-RU").replace(/ /g," ")} ${t("sum")}</span>`;
+const IC2={cart:'<path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',gift:'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'};
+const ic2=(k,w=18)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC2[k]}</svg>`;
+tabs=function(){
+  if(!S.lang){$("#tabs").style.display="none";return}
+  $("#tabs").style.display="";
+  const T=[["home","menu",ico("menu")],["ord","ordS",ico("ord")],["cart","cart",ic2("cart",24)],["gems","gemsS",ico("gems")],["prof","prof",ico("prof")]];
+  $("#tabs").innerHTML=T.map(([k,l,i])=>`<button type="button" data-tab="${k}" class="${tab===k||(k==="home"&&tab==="menu")?"on":""}">${i}<span class="tl">${k==="cart"&&cartN()?`${t("cart")} (${cartN()})`:k==="gems"?`${S.gems} ${t("gemsS")}`:t(l)}</span></button>`).join("");
+};
+top=function(){
+  return `<div class="top"><div class="row"><span class="brand">${CUP}<b>PURI</b></span><button type="button" class="apill" data-br="1">${PIN}<span>${addrLabel()}</span></button><button type="button" class="bell" data-inbox="1" aria-label="${t("inbox")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>${unread()?`<span class="bd">${unread()}</span>`:""}</button></div></div>`;
+};
+function hero2(){return `<div class="hero2"><div class="hp"></div><div class="hc"><b class="hn">PURI</b><span class="hs">${t("about2")}</span><span class="hm">${ic2("clock",15)} ${t("hours")} <i></i> ${isOpen()?t("openS"):t("closedS")}</span><span class="hk">${GEM} ${t("heroK")}</span></div></div>`}
+offers=function(){const L=[
+ {ic:"gift",tag:t("p11"),tt:t("p11s"),ds:t("p11d"),btn:`${t("toHot")}`,act:'data-promo="p11"'},
+ {ic:"box",tag:`Set №1 · ${fmt(55000)}`,old:fmt(72000),tt:nm(byId("set1")),ds:esc(S.lang==="ru"?byId("set1").note_ru:byId("set1").note),btn:t("addSet"),act:'data-inc="set1"'},
+ {ic:"box",tag:`Set №2 · ${fmt(50000)}`,old:fmt(63000),tt:nm(byId("set2")),ds:esc(S.lang==="ru"?byId("set2").note_ru:byId("set2").note),btn:t("addSet"),act:'data-inc="set2"'}];
+ return `<div class="sec"><h2>${t("offers")}</h2><button type="button" class="seclink green" data-tab="gems">${GEM} ${t("loyLink")}</button></div><div class="offs">${L.map(o=>`<div class="off"><div class="oh"><span class="oi">${ic2(o.ic,26)}</span><div><span class="otag">${o.tag}${o.old?` <s>${o.old}</s>`:""}</span><b>${esc(o.tt)}</b><span class="ods">${o.ds}</span></div></div><button type="button" class="obtn" ${o.act}><span>${ic2("tag",16)} ${o.btn}</span><span>→</span></button></div>`).join("")}</div>`};
+function row(i){const n=S.cart[i.id]||0,fv=S.fav.includes(i.id);
+  return `<div class="rw"><button type="button" class="rt" data-open="${i.id}"><b>${esc(nm(i))}</b>${i.note?`<span>${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}<span class="rp">${MONO(i.price)}${i.old?` <s>${fmt(i.old)}</s>`:""}</span></button>
+  <div class="ra"><button type="button" class="favs ${fv?"on":""}" data-fav="${i.id}" aria-label="♥">${fv?"♥":"♡"}</button>${n?`<span class="q2"><button type="button" data-dec="${i.id}">−</button><b>${n}</b><button type="button" data-inc="${i.id}">+</button></span>`:`<button type="button" class="add2" data-inc="${i.id}" aria-label="${t("add")}">+</button>`}</div></div>`}
+function menuList(list,grouped){
+  if(!grouped)return `<div class="rlist">${list.map(row).join("")||`<div class="empty">${t("nothing")}</div>`}</div>`;
+  return M.cats.map(c=>{const its=list.filter(i=>i.cat===c.id);return its.length?`<h3 class="ch" id="c-${c.id}">${esc(cn(c))}<small>${its.length}</small></h3><div class="rlist">${its.map(row).join("")}</div>`:""}).join("")}
+V_home=function(){
+  return top()+hero2()+offers()+vids()+modeSw()+`<div class="chips sticky">${M.cats.map(c=>`<button type="button" data-jump="${c.id}" class="${cat===c.id?"on":""}">${esc(cn(c))}</button>`).join("")}</div>
+  <input class="search" id="q" type="search" placeholder="${t("search")}" value="${esc(q)}">
+  ${q?menuList(M.items.filter(i=>(i.name+" "+i.ru).toLowerCase().includes(q.toLowerCase())),false):menuList(M.items,true)}<div style="height:90px"></div>`+goBar();
+};
+V_menu=V_home;
+goBar=function(){return cartN()?`<button type="button" class="go" data-cart="1"><span>${ic2("cart",18)} ${t("cart")} (${cartN()} ${S.lang==="ru"?"шт":"ta"})</span>${MONO(cartSum())}</button>`:""};
+const _cart=V_cart;
+V_cart=function(){const h=_cart();return h.replace(/<img src="[^"]*" alt="">/g,"")};
+V_item=function(id){
+  const i=byId(id);if(!i)return"";const fv=S.fav.includes(i.id);
+  return `<div class="card" style="margin:0;padding:20px;border:0;box-shadow:none"><span class="grab"></span><span class="otag">${esc(cn(M.cats.find(c=>c.id===i.cat)||{name:"",name_ru:""}))}</span><b style="font-size:22px;line-height:1.2">${esc(nm(i))}</b>${i.note?`<span class="note">${esc(S.lang==="ru"?i.note_ru:i.note)}</span>`:""}
+  <div class="sum"><b style="font-size:20px">${MONO(i.price)}${i.old?` <s class="old">${fmt(i.old)}</s>`:""}</b><span class="row" style="gap:8px"><button type="button" class="favs ${fv?"on":""}" data-fav="${i.id}" data-keep="1">${fv?"♥":"♡"}</button><span class="gem" style="margin:0">${GEM}+${earn(i.price)}</span></span></div>
+  <button type="button" class="btn" style="margin:6px 0 0;width:100%" data-inc="${i.id}" data-close="1">+ ${t("add")}</button></div>`;
+};
+V_p11=function(){return `<div class="card" style="margin:0;padding:20px;border:0;box-shadow:none"><span class="grab"></span><span class="oi big">${ic2("gift",32)}</span><b style="font-size:22px">${t("p11")}</b><span class="note">${t("p11s")}. ${t("p11d")}.</span><button type="button" class="btn" style="margin:6px 0 0;width:100%" data-jump="issiq" data-closesheet="1">${t("toHot")}</button></div>`};
+const _inbox=V_inbox;
+V_inbox=function(){return _inbox().replace(/<img src="[^"]*" alt="">/g,`<span class="oi">${ic2("tag",20)}</span>`)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(!b)return;e.stopPropagation();$("#sheet").hidden=true;cat=b.dataset.jump;q="";if(tab!=="home"){tab="home";render()}else{document.querySelectorAll(".chips.sticky button").forEach(x=>x.classList.toggle("on",x.dataset.jump===cat))}
+  const h=document.getElementById("c-"+cat),v=$("#v");if(h)v.scrollTo({top:h.offsetTop-110,behavior:"smooth"})},true);
+
+const _render=render;
+render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();
 }
 </script>
