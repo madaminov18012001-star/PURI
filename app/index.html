@@ -353,6 +353,13 @@ nav.tabs button.on svg{stroke-width:2.4}
 .kbtn{background:#111;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:12px}
 @media(max-width:860px){.side{display:none}}
 @media(max-width:460px){body{padding:0}.phone{width:100%;height:100%;aspect-ratio:auto}.frame{display:none}.scr{inset:0;width:100%;height:100%;border-radius:0}.sb{display:none}}
+.hero2.hv{aspect-ratio:16/10;background:#111}
+.hero2.hv .hbg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(18px) brightness(.75)}
+.hero2.hv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.hero2.hv .hvt{position:absolute;left:14px;bottom:12px;z-index:2;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:999px;font-size:12px}
+.hero2.hv .hdots{position:absolute;right:14px;bottom:16px;z-index:2;display:flex;gap:6px}
+.hero2.hv .hdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
+.hero2.hv .hdots i.on{background:#FFD60A;width:18px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -724,7 +731,7 @@ V_home=function(){
   let list=flt==="all"?M.items:flt==="pop"?POPI.map(byId).filter(Boolean):M.items.filter(i=>i.cat===flt);
   if(q)list=M.items.filter(i=>(i.name+" "+i.ru).toLowerCase().includes(q.toLowerCase()));
   const chips=[["all",t("allF")],["pop",t("popF")],...M.cats.map(c=>[c.id,cn(c)])];
-  return top()+hero2()+offers()+vids()+modeSw()+`<div class="srch">${'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8e8e93" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'}<input id="q" type="search" placeholder="${t("search2")}" value="${esc(q)}"></div>
+  return top()+hero2()+offers()+modeSw()+`<div class="srch">${'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8e8e93" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'}<input id="q" type="search" placeholder="${t("search2")}" value="${esc(q)}"></div>
   <div class="chips c3s">${chips.map(([k,l])=>`<button type="button" data-flt="${k}" class="${!q&&flt===k?"on":""}">${esc(l)}</button>`).join("")}</div>
   <div class="g3">${list.map(card3).join("")||`<div class="empty">${t("nothing")}</div>`}</div><div style="height:96px"></div>`+goBar();
 };
@@ -778,6 +785,13 @@ V_gems=function(){const nmx=(S.phone||"+998").trim();const sets=S.orders.length;
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-kassa]");if(b)toast(t("kassaSoon"))});
 
+
+/* v4: promo video carousel in hero */
+let hs=0;
+hero2=function(){const V=VIDS(),v=V[hs%V.length];return `<div class="hero2 hv" data-vid="${hs%V.length}"><div class="hbg" style="background-image:url(${v.poster})"></div><video id="hvid" src="${v.src}" poster="${v.poster}" autoplay muted playsinline preload="auto"></video><span class="hvt"><b>${esc(v.tt)}</b></span><span class="hdots">${V.map((x,i)=>`<i class="${i===hs%V.length?"on":""}" data-hs="${i}"></i>`).join("")}</span></div>`};
+function hvNext(i){const V=VIDS();hs=(i==null?hs+1:i)%V.length;const h=document.querySelector(".hero2.hv");if(!h)return;h.outerHTML=hero2();}
+document.addEventListener("ended",e=>{if(e.target.id==="hvid")hvNext()},true);
+document.addEventListener("click",e=>{const d=e.target.closest("[data-hs]");if(d){e.stopPropagation();hvNext(+d.dataset.hs);return}const h=e.target.closest(".hero2.hv");if(h){e.stopPropagation();sheet(V_vid(+h.dataset.vid));const vv=document.querySelector(".vplay video");if(vv){vv.play().catch(()=>{})}}},true);
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);
