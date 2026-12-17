@@ -378,6 +378,7 @@ nav.tabs{padding-top:4px!important;padding-bottom:calc(10px + env(safe-area-inse
 .c3 .meta,.c3 .old{font-size:9.5px!important}
 .c3 .add3,.c3 .q3{font-size:11px!important}
 .c3 .ph span{font-size:9.5px!important}
+.hero2.hw video{left:0!important;top:0!important;bottom:auto!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;border-radius:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -806,7 +807,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-kassa]");i
 
 /* v4: promo video carousel in hero */
 let hs=0;
-hero2=function(){const V=VIDS(),v=V[hs%V.length];return `<div class="hero2 hv" data-vid="${hs%V.length}"><video id="hvid" src="${v.src}" poster="${v.poster}" autoplay muted playsinline preload="auto"></video><div class="hvx"><small>${t("tagPromo")}</small><b>${t("p11")}</b><span>${t("p11s")}</span><em>${t("p11d")}</em><button type="button" class="hgo" data-flt="issiq">${t("toHot")} →</button></div><span class="hdots">${V.map((x,i)=>`<i class="${i===hs%V.length?"on":""}" data-hs="${i}"></i>`).join("")}</span></div>`};
+hero2=function(){const V=VIDS(),n=hs%V.length,v=V[n];return `<div class="hero2 hv hw" data-vid="${n}"><video id="hvid" src="${v.src.replace(".mp4","w.mp4")}" poster="${v.poster.replace(".jpg","w.jpg")}" autoplay muted playsinline preload="auto"></video><span class="hdots">${V.map((x,k)=>`<i class="${k===n?"on":""}" data-hs="${k}"></i>`).join("")}</span></div>`};
 function hvNext(i){const V=VIDS();hs=(i==null?hs+1:i)%V.length;const h=document.querySelector(".hero2.hv");if(!h)return;h.outerHTML=hero2();}
 document.addEventListener("ended",e=>{if(e.target.id==="hvid")hvNext()},true);
 document.addEventListener("click",e=>{const d=e.target.closest("[data-hs]");if(d){e.stopPropagation();hvNext(+d.dataset.hs);return}const h=e.target.closest(".hero2.hv");if(h&&!e.target.closest(".hgo")){e.stopPropagation();sheet(V_vid(+h.dataset.vid));const vv=document.querySelector(".vplay video");if(vv){vv.play().catch(()=>{})}}},true);
