@@ -250,7 +250,7 @@ h2{font-size:16px;letter-spacing:-.01em;margin:20px 16px 10px}
 .vids{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
 .vids::-webkit-scrollbar{display:none}
 .vc{flex:none;width:128px;aspect-ratio:9/15;border-radius:18px;overflow:hidden;position:relative;background:#111;text-align:left;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.vc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vc img,.vc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vp{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .vt{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78));display:grid;gap:1px}
 .vt small{color:var(--y);font-weight:800;font-size:10px}.vt b{font-size:11.5px;line-height:1.15}
@@ -485,8 +485,8 @@ const unread=()=>INBOX().filter(x=>!(S.read||[]).includes(x.k)).length;
 function V_inbox(){S.read=INBOX().map(x=>x.k);save();return `<div class="card" style="margin:0;padding:16px"><b style="font-size:16px">${t("inbox")}</b>${INBOX().map(x=>`<button type="button" class="li inb" ${x.act}><img src="${x.img}" alt=""><span class="t"><b>${esc(x.tt)}</b>${x.st}</span></button>`).join("")}<span class="mark" style="justify-self:start">${t("adminNote")}</span></div>`}
 const VIDS=()=>[{src:"v1.mp4",poster:"v1.jpg",tt:t("v1t"),d:"0:10"},{src:"v2.mp4",poster:"v2.jpg",tt:t("v2t"),d:"0:13"}];
 const PLAY='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5l11 7-11 7z" fill="#111"/></svg>';
-function vids(){const V=VIDS();return `<div class="sec"><h2>${t("vids")}</h2><span class="seccount">${V.length} ${t("vidN")}</span></div><div class="vids">${V.map((v,i)=>`<button type="button" class="vc" data-vid="${i}"><img src="${v.poster}" alt=""><span class="vp">${PLAY}</span><span class="vt"><small>${v.d}</small><b>${esc(v.tt)}</b></span></button>`).join("")}<div class="vc add"><span>+</span><small>${t("vidAdmin")}</small></div></div>`}
-function V_vid(i){const v=VIDS()[i];return `<div class="vplay"><video src="${v.src}" poster="${v.poster}" controls autoplay playsinline></video><b>${esc(v.tt)}</b></div>`}
+function vids(){const V=VIDS();return `<div class="sec"><h2>${t("vids")}</h2><span class="seccount">${V.length} ${t("vidN")}</span></div><div class="vids">${V.map((v,i)=>`<button type="button" class="vc" data-vid="${i}"><video src="${v.src}" poster="${v.poster}" autoplay muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vt"><small>${v.d}</small><b>${esc(v.tt)}</b></span></button>`).join("")}<div class="vc add"><span>+</span><small>${t("vidAdmin")}</small></div></div>`}
+function V_vid(i){const v=VIDS()[i];return `<div class="vplay"><video src="${v.src}" poster="${v.poster}" controls autoplay loop playsinline></video><b>${esc(v.tt)}</b></div>`}
 function V_home(){
   const pop=["x1","h1","g2","x2","h4","g1"].map(byId).filter(Boolean);
   return top()+mk()+offers()+vids()+loy()+modeSw()+`<div class="chips">${M.cats.map(c=>`<button type="button" data-cat="${c.id}">${esc(cn(c))}</button>`).join("")}</div>
@@ -780,7 +780,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-kassa]");i
 
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
-render();splash();
+render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);
 }
 </script>
 </body>
