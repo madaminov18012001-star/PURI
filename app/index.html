@@ -360,6 +360,24 @@ nav.tabs button.on svg{stroke-width:2.4}
 .hero2.hv .hdots{position:absolute;right:14px;bottom:16px;z-index:2;display:flex;gap:6px}
 .hero2.hv .hdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
 .hero2.hv .hdots i.on{background:#FFD60A;width:18px;border-radius:4px}
+.hero2.hv{background:radial-gradient(90% 90% at 30% 40%,#E3262E 0%,#C3161E 55%,#8E0E15 100%)!important}
+.hero2.hv video{position:absolute;left:10px;top:10px;bottom:10px;height:calc(100% - 20px)!important;width:auto!important;aspect-ratio:9/16;object-fit:cover!important;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hero2.hv .hvx{position:absolute}
+.hero2.hv .hvx{left:auto;right:14px;top:14px;bottom:30px;width:48%;display:flex;flex-direction:column;justify-content:center;gap:3px;color:#fff;z-index:2}
+.hero2.hv .hvx small{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFD60A}
+.hero2.hv .hvx b{font-size:19px;font-weight:800;line-height:1.05}
+.hero2.hv .hvx span{font-size:11px;opacity:.95}
+.hero2.hv .hvx em{font-style:normal;font-size:10.5px;opacity:.8}
+.hero2.hv .hgo{margin-top:7px;align-self:flex-start;background:#FFD60A;color:#111;font-weight:800;font-size:10.5px;padding:7px 10px;border-radius:10px}
+.hero2.hv .hdots{left:auto;right:14px;bottom:12px}
+nav.tabs button{font-size:8px!important;min-height:44px!important;gap:3px!important;padding:4px 2px!important}
+nav.tabs svg{width:19px!important;height:19px!important}
+nav.tabs{padding-top:4px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+.c3 .pr3{font-size:12px!important}
+.c3 .cb b{font-size:11.5px!important;line-height:1.2}
+.c3 .meta,.c3 .old{font-size:9.5px!important}
+.c3 .add3,.c3 .q3{font-size:11px!important}
+.c3 .ph span{font-size:9.5px!important}
 </style>
 </head>
 <body>
@@ -788,10 +806,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-kassa]");i
 
 /* v4: promo video carousel in hero */
 let hs=0;
-hero2=function(){const V=VIDS(),v=V[hs%V.length];return `<div class="hero2 hv" data-vid="${hs%V.length}"><div class="hbg" style="background-image:url(${v.poster})"></div><video id="hvid" src="${v.src.replace(".mp4","w.mp4")}" poster="${v.poster.replace(".jpg","w.jpg")}" autoplay muted playsinline preload="auto"></video><span class="hvt"><b>${esc(v.tt)}</b></span><span class="hdots">${V.map((x,i)=>`<i class="${i===hs%V.length?"on":""}" data-hs="${i}"></i>`).join("")}</span></div>`};
+hero2=function(){const V=VIDS(),v=V[hs%V.length];return `<div class="hero2 hv" data-vid="${hs%V.length}"><video id="hvid" src="${v.src}" poster="${v.poster}" autoplay muted playsinline preload="auto"></video><div class="hvx"><small>${t("tagPromo")}</small><b>${t("p11")}</b><span>${t("p11s")}</span><em>${t("p11d")}</em><button type="button" class="hgo" data-flt="issiq">${t("toHot")} →</button></div><span class="hdots">${V.map((x,i)=>`<i class="${i===hs%V.length?"on":""}" data-hs="${i}"></i>`).join("")}</span></div>`};
 function hvNext(i){const V=VIDS();hs=(i==null?hs+1:i)%V.length;const h=document.querySelector(".hero2.hv");if(!h)return;h.outerHTML=hero2();}
 document.addEventListener("ended",e=>{if(e.target.id==="hvid")hvNext()},true);
-document.addEventListener("click",e=>{const d=e.target.closest("[data-hs]");if(d){e.stopPropagation();hvNext(+d.dataset.hs);return}const h=e.target.closest(".hero2.hv");if(h){e.stopPropagation();sheet(V_vid(+h.dataset.vid));const vv=document.querySelector(".vplay video");if(vv){vv.play().catch(()=>{})}}},true);
+document.addEventListener("click",e=>{const d=e.target.closest("[data-hs]");if(d){e.stopPropagation();hvNext(+d.dataset.hs);return}const h=e.target.closest(".hero2.hv");if(h&&!e.target.closest(".hgo")){e.stopPropagation();sheet(V_vid(+h.dataset.vid));const vv=document.querySelector(".vplay video");if(vv){vv.play().catch(()=>{})}}},true);
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);
