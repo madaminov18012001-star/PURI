@@ -40,7 +40,7 @@ a{color:inherit}
 <div class="board" id="board"></div></div>
 <script>
 const COLS=[["new","Yañi"],["accepted","Qabul qilindi"],["cooking","Tayyorlanmoqda"],["ready","Tayyor"],["go","Yõlda / berildi"]];
-const NEXT={new:["accepted","Qabul qiliş"],accepted:["cooking","Tayyorlaşni boşlaş"],cooking:["ready","Tayyor"],ready:{del:["picked","Kuryerga berildi"],pick:["done","Mijozga berildi"]},picked:["onway","Yõlga çiqdi"],onway:["delivered","Yetkazildi"]};
+const NEXT={new:["accepted","Qabul qiliş"],accepted:["cooking","Tayyorlaşni boşlaş"],cooking:["ready","Tayyor"],ready:{del:["picked","Kuryerga berildi"],pick:["done","Mijozga berildi"]},picked:["delivered","Yetkazildi"],onway:["delivered","Yetkazildi"]};
 const PAY={click:"Click",payme:"Payme",cash:"Naqd"};
 let KEY=localStorage.getItem("puri_staff")||"",orders=[],ver=0,filt="all",sound=false,seen=new Set(JSON.parse(localStorage.getItem("puri_seen")||"[]")),first=true;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

@@ -18,7 +18,7 @@ const T=new URLSearchParams(location.search).get("t")||"";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>n.toLocaleString("ru-RU").replace(/,/g," ")+" sõm",hm=ms=>ms?new Date(ms).toTimeString().slice(0,5):"";
 let o=null,watch=null,last=null,sentAt=0,gpsErr="";
-const ST={accepted:"Oşxonada qabul qilindi",cooking:"Tayyorlanmoqda",ready:"Tayyor, olib ketiş mumkin",picked:"Siz oldiñiz",onway:"Yõldasiz",delivered:"Yetkazildi ✓",cancelled:"Bekor qilindi"};
+const ST={accepted:"Oşxonada qabul qilindi",cooking:"Tayyorlanmoqda",ready:"Tayyor, olib ketiş mumkin",picked:"Yõldasiz",onway:"Yõldasiz",delivered:"Yetkazildi ✓",cancelled:"Bekor qilindi"};
 async function post(b){const r=await fetch("/api/courier/"+T,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});o=await r.json();draw()}
 async function load(){const r=await fetch("/api/courier/"+T);if(!r.ok){$("#w").innerHTML=`<div class="card"><b>Havola eskirgan yoki notõğri</b><span class="t">Kassadan yañi havola sõrañ.</span></div>`;return}o=await r.json();draw();if(["picked","onway"].includes(o.status))startGps()}
 function startGps(){if(watch!=null||!navigator.geolocation)return;
@@ -34,8 +34,7 @@ function draw(){if(!o)return;const nav=o.dest?`https://yandex.uz/maps/?rtext=~${
   <div class="row"><span class="t">Jami</span><b>${fmt(o.sum)}</b></div><div class="row"><span class="t">Tõlov</span><b>${o.pay==="cash"?"Naqd: "+fmt(o.sum)+" oliş kerak":(o.pay_status==="paid"?"Tõlangan ("+o.pay+")":"Tõlov kutilmoqda")}</b></div></div>
   <div class="card"><span class="gps"><span class="dot ${watch!=null&&last?"on":""}"></span>${watch!=null?(last?"Joylaşuvingiz mijozga kõrinmoqda":"GPS ulanmoqda..."):"Joylaşuv yuborilmayapti"}</span>${gpsErr?`<span class="t" style="color:#b00">${esc(gpsErr)}. Telefon sozlamalarida joylaşuvga ruxsat beriñ.</span>`:""}
   ${o.status==="ready"||o.status==="accepted"||o.status==="cooking"?`<button class="go" data-s="picked">Buyurtmani oldim</button>`:""}
-  ${o.status==="picked"?`<button class="go" data-s="onway">Yõlga çiqdim</button>`:""}
-  ${o.status==="onway"?`<button class="dark" data-s="delivered">Yetkazdim</button>`:""}</div>`}
+  ${o.status==="picked"||o.status==="onway"?`<button class="dark" data-s="delivered">Yetkazdim</button>`:""}</div>`}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=b.dataset.s;
   if(s==="delivered"&&!confirm("Buyurtma topşirildimi?"))return;
   const pos=last?{lat:last.latitude,lng:last.longitude}:{};await post({status:s,...pos});
