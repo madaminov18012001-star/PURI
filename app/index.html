@@ -379,6 +379,7 @@ nav.tabs{padding-top:4px!important;padding-bottom:calc(10px + env(safe-area-inse
 .c3 .add3,.c3 .q3{font-size:11px!important}
 .c3 .ph span{font-size:9.5px!important}
 .hero2.hw video{left:0!important;top:0!important;bottom:auto!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;border-radius:0!important;box-shadow:none!important}
+.lmapw{position:relative;height:240px;overflow:hidden}.lmapw #lmap-ph{position:absolute;inset:0}.lmapw .eta{z-index:500}
 </style>
 </head>
 <body>
@@ -408,6 +409,7 @@ nav.tabs{padding-top:4px!important;padding-bottom:calc(10px + env(safe-area-inse
   <div class="splash" id="splash"><div class="disc"></div><div class="lg"><img id="spLogo" alt="Puri"><span>Xinkali · Xaçapuri</span></div></div>
   <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 </div><img class="frame" src="frame.png" alt=""></div>
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="promo.js"></script>
 <script>
@@ -811,6 +813,104 @@ hero2=function(){const V=VIDS(),n=hs%V.length,v=V[n];return `<div class="hero2 h
 function hvNext(i){const V=VIDS();hs=(i==null?hs+1:i)%V.length;const h=document.querySelector(".hero2.hv");if(!h)return;h.outerHTML=hero2();}
 document.addEventListener("ended",e=>{if(e.target.id==="hvid")hvNext()},true);
 document.addEventListener("click",e=>{const d=e.target.closest("[data-hs]");if(d){e.stopPropagation();hvNext(+d.dataset.hs);return}const h=e.target.closest(".hero2.hv");if(h&&!e.target.closest(".hgo")){e.stopPropagation();sheet(V_vid(+h.dataset.vid));const vv=document.querySelector(".vplay video");if(vv){vv.play().catch(()=>{})}}},true);
+/* ===== LIVE: haqiqiy server bilan ishlash (window.PURI_API bo'lsa) ===== */
+const API=(window.PURI_API||"").replace(/\/$/,"");
+const LT=(u,r)=>S.lang==="ru"?r:u;
+const LKEYS={del:["accepted","cooking","ready","picked","onway","delivered"],pick:["accepted","cooking","ready","done"]};
+function liveStep(o){const s=o.srv;if(!s)return 0;const i=LKEYS[o.mode].indexOf(s.status);return i<0?0:i}
+function liveTimes(o){const s=o.srv||{},T=s.times||{},E=s.est||{},m=60000,acc=T.accepted||T.new||o.t0;
+  if(o.mode==="del"){const rd=T.ready||E.ready||acc+PREP*m,pk=T.picked||rd+3*m;return [acc,T.cooking||acc+2*m,rd,pk,T.onway||pk+m,T.delivered||E.arrive||pk+DEL*m]}
+  const rd=T.ready||E.ready||acc+PREP*m;return [acc,T.cooking||acc+2*m,rd,T.done||rd+10*m]}
+const _sched=sched;sched=function(o){return o.live?liveTimes(o):_sched(o)};
+const _steps=steps;steps=function(o){return o.live&&o.srv&&o.srv.status==="new"?_steps({...o,step:-1}):_steps(o)};
+const _startAuto=startAuto;startAuto=function(){const o=curOrder();if(o&&o.live)return;_startAuto()};
+const mins=ms=>Math.max(1,Math.round((ms-Date.now())/60000));
+const _hero=hero;hero=function(o){if(!o.live)return _hero(o);
+  const s=o.srv||{},k=KEYS(o),sc=sched(o),last=o.step===k.length-1;let lbl=t(k[o.step]),big,sub;
+  if(s.status==="cancelled"){lbl=LT("Bekor qilindi","Отменён");big=LT("Bekor qilindi","Отменён");sub=LT("Savollar bõlsa filialga qõñğiroq qiliñ","Позвоните в филиал, если есть вопросы")}
+  else if(s.status==="new"){lbl=o.pay!=="cash"&&s.pay_status!=="paid"?LT("Tõlov kutilmoqda","Ожидает оплаты"):LT("Yuborildi","Отправлен");big=LT("Kutilmoqda","Ожидание");sub=LT("Operator buyurtmañizni tasdiqlaydi","Оператор подтвердит ваш заказ")}
+  else if(last){big=t(k[o.step]);sub=t("enjoy")}
+  else if(o.step<=1){big=`${mins(sc[2])} ${t("min")}`;sub=`${t("readyAt")} ~${hm(sc[2])}`}
+  else if(o.mode==="del"&&o.step===2){big=t("s3");sub=`${t("arriveAt")} ~${hm(sc[5])}`}
+  else if(o.mode==="del"){big=`${mins(sc[5])} ${t("min")}`;sub=`${t("arriveAt")} ~${hm(sc[5])}${s.est&&s.est.distKm!=null&&o.step>=3?` · ${s.est.distKm.toFixed(1)} km`:""}`}
+  else {big=t("s3p");sub=esc(s.branch?s.branch.name:"")}
+  return `<div class="thero ${last?"fin":""}"><span class="lbl">${lbl}</span><b class="tbig">${big}</b><span>${sub}</span><div class="seg">${k.map((_,i)=>`<i class="${s.status!=="new"&&i<=o.step?"on":""}"></i>`).join("")}</div></div>`};
+// --- jonli xarita (Leaflet, OpenStreetMap) ---
+let LM=null,LMdiv=null,LMk={};
+function loadLeaflet(){if(window.L||document.getElementById("lfjs"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="vendor/leaflet/leaflet.css";document.head.append(c);const s=document.createElement("script");s.id="lfjs";s.src="vendor/leaflet/leaflet.js";s.onload=()=>attachMap();document.head.append(s)}
+const _map=map;map=function(o){if(!o.live)return _map(o);loadLeaflet();
+  const s=o.srv||{},c=s.courier;return `<div class="map lmapw"><div id="lmap-ph"></div>${c&&c.at?`<span class="eta">${LT("Kuryer","Курьер")} · ${hm(c.at)}</span>`:`<span class="eta">${o.step>=3?LT("Kuryer joylaşuvi kutilmoqda","Ждём геолокацию курьера"):LT("Kuryer yõlga çiqqanda xaritada kõrinadi","Курьер появится на карте в пути")}</span>`}</div>`};
+const pinI=(bg,txt)=>window.L&&window.L.divIcon({className:"",html:`<div style="width:30px;height:30px;border-radius:50%;background:${bg};color:#fff;display:grid;place-items:center;font:800 13px Manrope;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)">${txt}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+function attachMap(){const ph=document.getElementById("lmap-ph"),o=curOrder();if(!ph||!o||!o.srv||!window.L)return;const s=o.srv;
+  if(!LMdiv){LMdiv=document.createElement("div");LMdiv.style.cssText="position:absolute;inset:0";}
+  ph.replaceWith(LMdiv);LMdiv.id="lmap-ph";
+  if(!LM){LM=window.L.map(LMdiv,{zoomControl:false,attributionControl:true}).setView([s.branch.lat,s.branch.lng],13);
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LM)}
+  const pts=[];const put=(k,ll,ic)=>{if(!ll){if(LMk[k]){LMk[k].remove();delete LMk[k]}return}pts.push(ll);if(LMk[k])LMk[k].setLatLng(ll);else LMk[k]=window.L.marker(ll,{icon:ic}).addTo(LM)};
+  put("br",[s.branch.lat,s.branch.lng],pinI("#111","P"));put("dest",s.dest?[s.dest.lat,s.dest.lng]:null,pinI("#FFD60A;color:#111","⌂"));
+  put("cour",s.courier&&s.courier.lat?[s.courier.lat,s.courier.lng]:null,pinI("#1aa34a","🛵"));
+  setTimeout(()=>{LM.invalidateSize();if(pts.length>1)LM.fitBounds(pts,{padding:[30,30],maxZoom:16});else if(pts[0])LM.setView(pts[0],15)},30)}
+// --- track sahifasiga qo'shimchalar ---
+const _VT=V_track;V_track=function(){const o=curOrder()||S.orders.find(x=>x.no===trackNo);let h=_VT();if(!o||!o.live)return h;
+  h=h.replace(/<button type="button" class="btn ghost" data-next="1">[^<]*<\/button>/,"");
+  const s=o.srv||{};let top="";
+  if(s.status&&s.status!=="cancelled"&&o.pay!=="cash"&&s.pay_status!=="paid")top+=`<div class="card"><b>${LT("Tõlov qilinmagan","Заказ не оплачен")}</b><span class="note">${o.pay==="click"?"Click":"Payme"} · ${fmt(o.sum)}</span><button type="button" class="btn" style="margin:0;width:100%" data-livepay="${o.no}">${LT("Tõlaş","Оплатить")}</button></div>`;
+  if(s.courier&&o.mode==="del"&&o.step>=3)h=h.replace(/<div class="card courier">[\s\S]*?<\/button><\/div>/,`<div class="card courier"><span class="av">${ico("prof")}</span><div class="t"><b>${esc(s.courier.name)}</b><span class="note">${t("courier")}${s.courier.at?` · ${LT("joylaşuv","геолокация")} ${hm(s.courier.at)}`:""}</span></div>${s.courier.phone?`<a class="callb" href="tel:${esc(s.courier.phone)}" aria-label="${t("call")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>`:""}</div>`);
+  const br=s.branch?`<div class="card"><b>${esc(s.branch.name)}</b><span class="note">${t("hours")} · <a href="tel:${s.branch.phone}">${s.branch.phone}</a></span></div>`:"";
+  return h.replace(/(<\/div>\s*)(<div class="thero)/,`$1${top}$2`).replace(/<div class="card"><b>[^<]*<\/b><span class="note">[^<]*·[^<]*<\/span><\/div>/,br)};
+// --- buyurtmani serverga yuborish ---
+function V_phone(){return `<div class="card" style="margin:0;padding:16px"><b style="font-size:16px">${LT("Telefon raqamiñiz","Ваш номер телефона")}</b><span class="note">${LT("Buyurtma holati va kuryer qõñğirog'i uçun kerak","Нужен для статуса заказа и звонка курьера")}</span><label class="fld"><input id="ph2" type="tel" placeholder="+998 90 123 45 67" value="${esc(S.phone||"")}"></label><button type="button" class="btn" style="margin:0;width:100%" data-savephone="1">${t("save")}</button></div>`}
+const geo=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);let done=false;const fin=v=>{if(!done){done=true;ok(v)}};setTimeout(()=>fin(null),6000);navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lng:p.coords.longitude}),()=>fin(null),{enableHighAccuracy:true,timeout:6000,maximumAge:60000})});
+let sending=false;
+async function liveOrder(addrText){
+  if(sending)return;const c=cartList();if(!c.length)return;
+  if((S.phone||"").replace(/\D/g,"").length<9){sheet(V_phone());return}
+  sending=true;toast(LT("Buyurtma yuborilmoqda...","Отправляем заказ..."));
+  const pos=S.mode==="del"?await geo():null;const s=cartSum();
+  const body={items:Object.fromEntries(c.map(x=>[x.i.id,x.n])),phone:S.phone,lang:S.lang,mode:S.mode,branch:S.branch,address:addrText,pay,gems:earn(s),lat:pos&&pos.lat,lng:pos&&pos.lng};
+  try{const r=await fetch(API+"/api/orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"xato");
+    const now=new Date(),when=now.toLocaleDateString("ru-RU")+" "+now.toTimeString().slice(0,5);
+    const o={no:j.id,live:true,tok:j.tok,pay,when,t0:now.getTime(),items:c.map(x=>[x.i.id,x.n]),sum:j.order.sum,gems:body.gems,mode:S.mode,step:0,srv:j.order};
+    S.orders.unshift(o);S.gems+=o.gems;S.hist.unshift({no:o.no,when,g:o.gems});S.cart={};save();trackNo=o.no;
+    if(j.payUrl){location.href=j.payUrl;return}
+    if(pay!=="cash")toast(LT("Tõlov tizimi hali ulanmagan: operator bog'lanadi","Оплата пока не подключена: оператор свяжется"));
+    go("track");livePoll()}
+  catch(e){toast(LT("Xato: ","Ошибка: ")+e.message)}finally{sending=false}}
+document.addEventListener("click",e=>{if(!API)return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.order){e.stopImmediatePropagation();const a=$("#adr");
+    if(S.mode==="del"&&!S.addrs[S.addrSel]&&a&&!a.value.trim())return; // v3 tekshiruvi xabar berdi
+    let txt="";if(S.mode==="del"){if(a&&a.value.trim()){S.addrs.push({lbl:"other",text:a.value.trim()});S.addrSel=S.addrs.length-1;save()}txt=S.addrs[S.addrSel]?S.addrs[S.addrSel].text:""}
+    $("#sheet").hidden=true;liveOrder(txt);return}
+  if(d.savephone){const v=($("#ph2").value||"").trim();if(v.replace(/\D/g,"").length<9){$("#ph2").focus();return}e.stopImmediatePropagation();S.phone=v;save();$("#sheet").hidden=true;openCart();return}
+  if(d.livepay){e.stopImmediatePropagation();const o=S.orders.find(x=>x.no===+d.livepay);fetch(`${API}/api/orders/${o.no}/pay?tok=${o.tok}`).then(r=>r.json()).then(j=>{if(j.payUrl)location.href=j.payUrl;else toast(LT("Tõlov tizimi hali ulanmagan","Оплата пока не подключена"))});return}
+  if(d.next){const o=curOrder();if(o&&o.live){e.stopImmediatePropagation();return}}
+},true);
+// --- holatni serverdan kuzatib borish ---
+let pollT=null;
+async function livePoll(){clearTimeout(pollT);if(!API)return;try{await livePoll1()}catch(e){console.warn(e)}pollT=setTimeout(livePoll,4000)}
+async function livePoll1(){
+  const act=S.orders.filter(o=>o.live&&o.tok&&!(o.srv&&["delivered","done","cancelled"].includes(o.srv.status)));
+  let changed=false,mapOnly=false;
+  for(const o of act){try{const r=await fetch(`${API}/api/orders/${o.no}?tok=${o.tok}`);if(!r.ok)continue;const s=await r.json();
+    const old=o.srv||{},st=liveStep({mode:o.mode,srv:s});
+    if(old.status!==s.status||old.pay_status!==s.pay_status||JSON.stringify(old.est)!==JSON.stringify(s.est)&&o.no!==trackNo){changed=true}
+    else if(JSON.stringify(old.courier)!==JSON.stringify(s.courier)||JSON.stringify(old.est)!==JSON.stringify(s.est))mapOnly=true;
+    const stepUp=s.status!==old.status&&s.status!=="new";o.srv=s;o.step=st;
+    if(stepUp&&o.no===trackNo&&tab==="track"){save();render();notify(st);changed=false;continue}}catch{}}
+  save();
+  const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if((changed||mapOnly)&&(tab==="track"||tab==="ord")&&!typing){if(changed||tab==="ord")render();else{const y=$("#v").scrollTop;render();$("#v").scrollTop=y}}
+}
+// xarita render'dan keyin joyiga qo'yiladi
+const _render0=render;render=function(){_render0.apply(this,arguments);if(API&&tab==="track")try{attachMap()}catch(e){console.warn(e)}};
+// to'lovdan qaytganda: ?track=ID&tok=TOK
+(function(){if(!API)return;const P=new URLSearchParams(location.search),id=+P.get("track"),tk=P.get("tok");
+  if(id&&tk){if(!S.orders.find(o=>o.no===id))S.orders.unshift({no:id,live:true,tok:tk,pay:"click",when:"",t0:Date.now(),items:[],sum:0,gems:0,mode:"del",step:0});
+    const o=S.orders.find(o=>o.no===id);fetch(`${API}/api/orders/${id}?tok=${tk}`).then(r=>r.json()).then(s=>{if(s.id){o.srv=s;o.mode=s.mode;o.pay=s.pay;o.sum=s.sum;o.items=s.items.map(i=>[i.id,i.n]);o.step=liveStep(o);save();trackNo=id;if(S.lang)go("track")}});
+    history.replaceState(null,"",location.pathname)}
+  livePoll()})();
+
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);

@@ -1,0 +1,45 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PURI · Kuryer</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD60A;--line:#e7e7ea;--mut:#6e6e73;--soft:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Manrope,system-ui,sans-serif;background:var(--soft);color:#111}
+.w{max-width:480px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.top{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;border-radius:10px;background:var(--y);display:grid;place-items:center;font:800 21px Georgia,serif}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;gap:8px}.t{color:var(--mut);font-size:13px}
+button,.btn{font:inherit;border:0;border-radius:14px;padding:15px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.go{background:var(--y);color:#111}.dark{background:#111;color:#fff}.soft{background:var(--soft);color:#111}
+.gps{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.dot{width:10px;height:10px;border-radius:50%;background:#bbb}.dot.on{background:#1aa34a;box-shadow:0 0 0 4px #d9f3e2}
+.big{font-size:22px;font-weight:800}
+</style></head><body><div class="w" id="w"><div class="t">Yuklanmoqda...</div></div>
+<script>
+const T=new URLSearchParams(location.search).get("t")||"";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>n.toLocaleString("ru-RU").replace(/,/g," ")+" sõm",hm=ms=>ms?new Date(ms).toTimeString().slice(0,5):"";
+let o=null,watch=null,last=null,sentAt=0,gpsErr="";
+const ST={accepted:"Oşxonada qabul qilindi",cooking:"Tayyorlanmoqda",ready:"Tayyor, olib ketiş mumkin",picked:"Siz oldiñiz",onway:"Yõldasiz",delivered:"Yetkazildi ✓",cancelled:"Bekor qilindi"};
+async function post(b){const r=await fetch("/api/courier/"+T,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});o=await r.json();draw()}
+async function load(){const r=await fetch("/api/courier/"+T);if(!r.ok){$("#w").innerHTML=`<div class="card"><b>Havola eskirgan yoki notõğri</b><span class="t">Kassadan yañi havola sõrañ.</span></div>`;return}o=await r.json();draw();if(["picked","onway"].includes(o.status))startGps()}
+function startGps(){if(watch!=null||!navigator.geolocation)return;
+  watch=navigator.geolocation.watchPosition(p=>{last=p.coords;gpsErr="";if(Date.now()-sentAt>8000){sentAt=Date.now();post({lat:last.latitude,lng:last.longitude})}else draw()},e=>{gpsErr=e.message||"GPS ruxsat berilmadi";draw()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function stopGps(){if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}}
+function draw(){if(!o)return;const nav=o.dest?`https://yandex.uz/maps/?rtext=~${o.dest.lat},${o.dest.lng}&rtt=auto`:`https://yandex.uz/maps/?text=${encodeURIComponent(o.address||"")}`;
+  $("#w").innerHTML=`<div class="top"><div class="logo">P</div><b>PURI · Kuryer</b></div>
+  <div class="card"><div class="row"><span class="big">№ ${o.id}</span><span class="t">${hm(o.created)}</span></div><b>${ST[o.status]||o.status}</b>
+  ${o.est&&o.est.arrive&&o.status!=="delivered"?`<span class="t">Mijozga yetib boriş: ~${hm(o.est.arrive)}${o.est.distKm!=null?` · ${o.est.distKm.toFixed(1)} km`:""}</span>`:""}</div>
+  <div class="card"><b>Manzil</b><span>${esc(o.address)}</span>${o.comment?`<span class="t">💬 ${esc(o.comment)}</span>`:""}
+  <a class="btn soft" target="_blank" href="${nav}">🧭 Yandex xaritada yõl</a><a class="btn soft" href="tel:${esc(o.phone)}">📞 Mijozga qõñğiroq: ${esc(o.phone)}</a></div>
+  <div class="card"><b>Buyurtma</b>${o.items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.n}</span></div>`).join("")}
+  <div class="row"><span class="t">Jami</span><b>${fmt(o.sum)}</b></div><div class="row"><span class="t">Tõlov</span><b>${o.pay==="cash"?"Naqd: "+fmt(o.sum)+" oliş kerak":(o.pay_status==="paid"?"Tõlangan ("+o.pay+")":"Tõlov kutilmoqda")}</b></div></div>
+  <div class="card"><span class="gps"><span class="dot ${watch!=null&&last?"on":""}"></span>${watch!=null?(last?"Joylaşuvingiz mijozga kõrinmoqda":"GPS ulanmoqda..."):"Joylaşuv yuborilmayapti"}</span>${gpsErr?`<span class="t" style="color:#b00">${esc(gpsErr)}. Telefon sozlamalarida joylaşuvga ruxsat beriñ.</span>`:""}
+  ${o.status==="ready"||o.status==="accepted"||o.status==="cooking"?`<button class="go" data-s="picked">Buyurtmani oldim</button>`:""}
+  ${o.status==="picked"?`<button class="go" data-s="onway">Yõlga çiqdim</button>`:""}
+  ${o.status==="onway"?`<button class="dark" data-s="delivered">Yetkazdim</button>`:""}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=b.dataset.s;
+  if(s==="delivered"&&!confirm("Buyurtma topşirildimi?"))return;
+  const pos=last?{lat:last.latitude,lng:last.longitude}:{};await post({status:s,...pos});
+  if(s==="picked"||s==="onway")startGps();if(s==="delivered")stopGps()});
+setInterval(()=>{if(o&&!["delivered","cancelled"].includes(o.status))fetch("/api/courier/"+T).then(r=>r.json()).then(x=>{o=x;draw();if(["picked","onway"].includes(o.status))startGps()}).catch(()=>{})},15000);
+load();
+</script></body></html>
