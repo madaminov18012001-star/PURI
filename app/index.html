@@ -380,6 +380,13 @@ nav.tabs{padding-top:4px!important;padding-bottom:calc(10px + env(safe-area-inse
 .c3 .ph span{font-size:9.5px!important}
 .hero2.hw video{left:0!important;top:0!important;bottom:auto!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;border-radius:0!important;box-shadow:none!important}
 .lmapw{position:relative;height:240px;overflow:hidden}.lmapw #lmap-ph{position:absolute;inset:0}.lmapw .eta{z-index:500}
+.hst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;position:relative}
+.hst:before{content:"";position:absolute;left:12%;right:12%;top:11px;height:2px;background:var(--line,#e5e5ea)}
+.hs{display:grid;justify-items:center;gap:4px;text-align:center;position:relative}
+.hs .hc{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #d1d1d6;color:#8e8e93;font-size:10px;font-weight:800}
+.hs.dn .hc{background:#111;border-color:#111;color:#fff}.hs.cu .hc{background:#FFD60A;border-color:#111;color:#111}
+.hs small{font-size:8.5px;line-height:1.15;color:#8e8e93;font-weight:700}.hs.dn small,.hs.cu small{color:#111}
+.thero.fin .hs .hc{background:#1a7f43;border-color:#1a7f43;color:#fff}
 </style>
 </head>
 <body>
@@ -819,6 +826,7 @@ function liveStep(o){const s=o.srv;if(!s)return 0;const i=LSTEP[o.mode][s.status
 function liveTimes(o){const s=o.srv||{},T=s.times||{},E=s.est||{},m=60000,acc=T.accepted||T.new||o.t0;
   if(o.mode==="del"){const rd=T.ready||E.ready||acc+PREP*m,pk=T.picked||rd+3*m;return [acc,T.cooking||acc+2*m,pk,T.delivered||E.arrive||pk+DEL*m]}
   const rd=T.ready||E.ready||acc+PREP*m;return [acc,T.cooking||acc+2*m,rd,T.done||rd+10*m]}
+
 const _sched=sched;sched=function(o){return o.live?liveTimes(o):_sched(o)};
 const _steps=steps;steps=function(o){return o.live&&o.srv&&o.srv.status==="new"?_steps({...o,step:-1}):_steps(o)};
 const _startAuto=startAuto;startAuto=function(){const o=curOrder();if(o&&o.live)return;_startAuto()};
@@ -910,6 +918,11 @@ const _render0=render;render=function(){_render0.apply(this,arguments);if(API&&t
     history.replaceState(null,"",location.pathname)}
   livePoll()})();
 
+
+/* 4 bosqichni yuqorida ko'rsatish */
+const _heroS=hero;hero=function(o){const h=_heroS(o),k=KEYS(o),wait=o.live&&o.srv&&o.srv.status==="new",cur=wait?-1:o.step;
+  const st=`<div class="hst">${k.map((x,i)=>`<div class="hs ${i<cur||i===k.length-1&&i===cur?"dn":i===cur?"cu":""}"><span class="hc">${i<cur||i===k.length-1&&i===cur?'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12l5 5 9-10"/></svg>':i+1}</span><small>${t(x)}</small></div>`).join("")}</div>`;
+  return h.replace(/<div class="seg">[\s\S]*?<\/div><\/div>$/,st+"</div>")};
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);
