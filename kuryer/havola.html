@@ -31,7 +31,7 @@ function draw(){if(!o)return;const nav=o.dest?`https://yandex.uz/maps/?rtext=~${
   <div class="card"><b>Manzil</b><span>${esc(o.address)}</span>${o.comment?`<span class="t">💬 ${esc(o.comment)}</span>`:""}
   <a class="btn soft" target="_blank" href="${nav}">🧭 Yandex xaritada yõl</a><a class="btn soft" href="tel:${esc(o.phone)}">📞 Mijozga qõñğiroq: ${esc(o.phone)}</a></div>
   <div class="card"><b>Buyurtma</b>${o.items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.n}</span></div>`).join("")}
-  <div class="row"><span class="t">Jami</span><b>${fmt(o.sum)}</b></div><div class="row"><span class="t">Tõlov</span><b>${o.pay==="cash"?"Naqd: "+fmt(o.sum)+" oliş kerak":(o.pay_status==="paid"?"Tõlangan ("+o.pay+")":"Tõlov kutilmoqda")}</b></div></div>
+  <div class="row"><span class="t">Jami</span><b>${fmt(o.sum)}</b></div><div class="row"><span class="t">Tõlov</span><b>${o.pay==="cash"?"Naqd: "+fmt(o.pay_sum??o.sum)+" oliş kerak":(o.pay_status==="paid"?"Tõlangan ("+o.pay+")":"Tõlov kutilmoqda")}</b></div></div>
   <div class="card"><span class="gps"><span class="dot ${watch!=null&&last?"on":""}"></span>${watch!=null?(last?"Joylaşuvingiz mijozga kõrinmoqda":"GPS ulanmoqda..."):"Joylaşuv yuborilmayapti"}</span>${gpsErr?`<span class="t" style="color:#b00">${esc(gpsErr)}. Telefon sozlamalarida joylaşuvga ruxsat beriñ.</span>`:""}
   ${o.status==="ready"||o.status==="accepted"||o.status==="cooking"?`<button class="go" data-s="picked">Buyurtmani oldim</button>`:""}
   ${o.status==="picked"||o.status==="onway"?`<button class="dark" data-s="delivered">Yetkazdim</button>`:""}</div>`}

@@ -116,6 +116,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>(
 const fmt=n=>(+n||0).toLocaleString("ru-RU").replace(/[,\u00a0]/g," ")+" "+t("som"),hm=ms=>ms?new Date(ms).toTimeString().slice(0,5):"";
 function km(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dg=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const kmS=v=>v==null?"":(v<1?Math.round(v*1000)+" m":v.toFixed(1)+" "+t("km"));
+const due=o=>o.pay_sum??o.sum; // keshbek ayirilgandan keyin olinadigan summa
 const itemName=i=>LANG==="ru"&&i.ru?i.ru:i.name;
 
 // ================= namoyish rejimi (serversiz) =================
@@ -151,7 +152,7 @@ const DEMO=(()=>{
     const hist=orders.filter(o=>o.courier_id===me.id&&o.status==="delivered").reverse();
     return{ver,me:{...me},active:live.map(o=>view(o,true)),pool:me.online?orders.filter(o=>!o.courier_id&&["accepted","cooking","ready"].includes(o.status)).map(o=>view(o,false)):[],
       history:hist.map(o=>({id:o.id,sum:o.sum,pay:o.pay,pay_status:o.pay_status,address:o.address,delivered:o.times.delivered})),
-      stats:{delivered:hist.length,sum:hist.reduce((a,o)=>a+o.sum,0),cashOnHand:hist.filter(o=>o.pay_status==="courier").reduce((a,o)=>a+o.sum,0)}}}
+      stats:{delivered:hist.length,sum:hist.reduce((a,o)=>a+o.sum,0),cashOnHand:hist.filter(o=>o.pay_status==="courier").reduce((a,o)=>a+due(o),0)}}}
   let realGps=false;
   return{async call(p,b){await new Promise(r=>setTimeout(r,150));
     if(p==="/api/c/login")return{tok:"demo",me};
@@ -214,7 +215,7 @@ mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'};
 function stChip(o){const c=o.status==="ready"?"ok":["picked","onway"].includes(o.status)?"dark":"wait";
   return `<span class="chip ${c}">${t("st_"+o.status)}${["accepted","cooking"].includes(o.status)&&o.est&&o.est.ready?` · ${t("readyAt")}${hm(o.est.ready)}`:""}</span>`}
-function payChip(o){if(o.pay==="cash")return o.pay_status==="paid"?`<span class="chip ok">${t("naqd")} · ${t("paid")}</span>`:`<span class="chip cash">${t("naqd")}: ${fmt(o.sum)}</span>`;
+function payChip(o){if(o.pay==="cash")return o.pay_status==="paid"?`<span class="chip ok">${t("naqd")} · ${t("paid")}</span>`:`<span class="chip cash">${t("naqd")}: ${fmt(due(o))}</span>`;
   return `<span class="chip ${o.pay_status==="paid"?"ok":"wait"}">${t(o.pay)} · ${o.pay_status==="paid"?t("paid"):t("payWait")}</span>`}
 function route(o){const p=myPos(),toBr=p?km(p.lat,p.lng,o.branch.lat,o.branch.lng):null,trip=o.dest?km(o.branch.lat,o.branch.lng,o.dest.lat,o.dest.lng):null;
   return `<div class="route"><span class="d b"></span><div><b>${esc(o.branch.name)}</b><div class="t">${t("from")}${toBr!=null?` · ${kmS(toBr)} ${t("toBr")}`:""}</div></div>
@@ -233,7 +234,7 @@ function activeCard(o,i){const got=["picked","onway"].includes(o.status);
     <div class="two"><a class="btn s sm" target="_blank" href="${navUrl(o.dest&&o.dest.lat,o.dest&&o.dest.lng,o.address)}">🧭 ${t("navCl")}</a><a class="btn s sm" href="tel:${esc(o.phone)}">📞 ${t("call")}</a></div>
     <div class="t">${t("client")}: <b style="color:#111">${esc(o.name||"")} ${esc(o.phone)}</b></div>`
   :`${route(o)}<div class="two"><a class="btn s sm" target="_blank" href="${navUrl(o.branch.lat,o.branch.lng)}">🧭 ${t("navBr")}</a>${o.branch.phone?`<a class="btn s sm" href="tel:${esc(o.branch.phone)}">📞 ${t("callBr")}</a>`:""}</div>`}
-  <div class="paybox ${o.pay==="cash"&&o.pay_status!=="paid"?"cash":o.pay_status==="paid"?"paid":"pend"}"><span>${o.pay==="cash"&&o.pay_status!=="paid"?t("cashTake"):(o.pay==="cash"?t("naqd"):t(o.pay))+" · "+(o.pay_status==="paid"?t("paid"):t("payWait"))}</span><span>${fmt(o.sum)}</span></div>
+  <div class="paybox ${o.pay==="cash"&&o.pay_status!=="paid"?"cash":o.pay_status==="paid"?"paid":"pend"}"><span>${o.pay==="cash"&&o.pay_status!=="paid"?t("cashTake"):(o.pay==="cash"?t("naqd"):t(o.pay))+" · "+(o.pay_status==="paid"?t("paid"):t("payWait"))}</span><span>${fmt(o.pay==="cash"&&o.pay_status!=="paid"?due(o):o.sum)}</span></div>
   <details><summary class="t" style="font-weight:800;cursor:pointer">${t("items")} (${o.items.reduce((a,i)=>a+i.n,0)})</summary><div class="items" style="margin-top:8px">${o.items.map(i=>`<div class="row"><span>${esc(itemName(i))}</span><b>× ${i.n}</b></div>`).join("")}</div></details>
   <div class="gps"><span class="dt ${watch!=null&&pos?"on":""}"></span>${watch!=null?(pos?t("gpsOn"):t("gpsWait")):t("gpsOff")}</div>${gpsErr?`<div class="t" style="color:var(--bad)">${t("gpsErr")}</div>`:""}
   ${got?`<button class="btn k" data-a="deliver" data-id="${o.id}">✓ ${t("delivered")}</button>`
@@ -303,7 +304,7 @@ async function act(a,id){if(busy)return;busy=true;try{
     const p=myPos();apply(await api(`/api/c/orders/${id}/picked`,p||{}))}
   if(a==="deliver"){const o=S.active.find(x=>x.id===+id),cash=o.pay==="cash"&&o.pay_status!=="paid";
     const r=await sheet(`<b class="big">${t("confirmDel")}</b><div class="t">№ ${o.id} · ${esc(o.address)}</div>
-      ${cash?`<label class="chk"><input type="checkbox" checked> ${t("cashGot")} ${fmt(o.sum)}</label>`:""}
+      ${cash?`<label class="chk"><input type="checkbox" checked> ${t("cashGot")} ${fmt(due(o))}</label>`:""}
       <div class="two"><button class="btn s" data-r="0">${t("cancel")}</button><button class="btn k" data-r="1">${t("confirm")}</button></div>`);
     if(!r)return;if(cash&&!r.cash)return;const p=myPos();apply(await api(`/api/c/orders/${id}/delivered`,p||{}));toast(t("doneT"),true);if(!S.active.length)tab=S.pool.length?"new":"acc";draw()}
   if(a==="logout"){if(S&&S.active.some(o=>["picked","onway"].includes(o.status)))return toast(LANG==="ru"?"Сначала доставьте заказ":"Avval buyurtmani yetkaziñ");
