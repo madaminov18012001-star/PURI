@@ -1,0 +1,321 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PURI Kuryer"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>PURI Kuryer</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script>/* eski havola (?t=...) bo'lsa, eski bitta-buyurtma sahifasiga */if(/[?&]t=/.test(location.search))location.replace("havola.html"+location.search)</script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app/vendor/leaflet/leaflet.css">
+<script src="config.js"></script>
+<style>
+[hidden]{display:none!important}
+:root{--y:#FFD60A;--ink:#111;--line:#e9e9ec;--mut:#6e6e73;--soft:#f4f4f6;--ok:#1aa34a;--bad:#c62828;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}body{font:14px/1.45 Manrope,system-ui,sans-serif;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--soft)}
+/* yuqori panel */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px}
+.brand{width:36px;height:36px;border-radius:10px;background:var(--y);color:#111;display:grid;place-items:center;font:800 20px Georgia,serif;flex:none}
+.who{flex:1;min-width:0}.who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who span{font-size:12px;color:#aaa}
+.sw{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:99px;background:#2a2a2c;font-weight:800;font-size:13px;color:#ddd}
+.sw i{width:44px;height:26px;border-radius:99px;background:#555;position:relative;transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{color:#fff}.sw.on i{background:var(--ok)}.sw.on i:after{left:21px}
+.demo{background:var(--y);color:#111;text-align:center;font-size:12px;font-weight:700;padding:5px 10px}
+main{flex:1;padding:14px 14px calc(86px + var(--safe-b));display:grid;gap:12px;align-content:start}
+h2{margin:6px 2px 0;font-size:17px;display:flex;justify-content:space-between;align-items:center}h2 small{font-size:12px;color:var(--mut);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.t{color:var(--mut);font-size:12.5px}
+.no{font-size:19px;font-weight:800}.sum{font-weight:800;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;background:var(--soft);white-space:nowrap}
+.chip.ok{background:#e6f6ec;color:#11713a}.chip.wait{background:#fff4d1;color:#8a6100}.chip.dark{background:var(--ink);color:#fff}.chip.cash{background:var(--y);color:#111}
+.route{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:start}
+.route .d{width:12px;height:12px;border-radius:50%;margin:4px 5px 0;background:var(--ink)}.route .d.b{background:#fff;border:3px solid var(--ink)}
+.route .ln{width:2px;height:14px;background:var(--line);margin-left:10px}
+.route b{font-size:14px}.route div{min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:15px;font-weight:800;font-size:15px;text-decoration:none;color:inherit}
+.btn.y{background:var(--y);color:#111}.btn.k{background:var(--ink);color:#fff}.btn.s{background:var(--soft)}.btn.sm{padding:11px;font-size:14px}
+.btn:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{text-align:center;padding:34px 18px;color:var(--mut);display:grid;gap:10px;justify-items:center}.empty .ic{width:64px;height:64px;border-radius:20px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:30px}
+.empty b{color:var(--ink);font-size:16px}
+/* faol buyurtma */
+.map{height:230px;border-radius:16px;overflow:hidden;background:#e8e8ea;position:relative}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:6px}.steps div{height:6px;border-radius:99px;background:var(--line)}.steps .on{background:var(--ink)}
+.big{font-size:20px;font-weight:800;line-height:1.25}
+.paybox{border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+.paybox.cash{background:var(--y)}.paybox.paid{background:#e6f6ec;color:#11713a}.paybox.pend{background:#fff4d1;color:#8a6100}
+.items{display:grid;gap:4px;font-size:13.5px}.items .row{border-bottom:1px dashed var(--line);padding-bottom:4px}.items .row:last-child{border:0}
+.link{color:var(--bad);font-weight:700;font-size:13px;text-align:center;padding:6px}
+.gps{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mut)}.gps .dt{width:9px;height:9px;border-radius:50%;background:#bbb}.gps .dt.on{background:var(--ok);box-shadow:0 0 0 4px #d9f3e2}
+/* statistika */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}.stat b{display:block;font-size:18px}.stat span{font-size:11.5px;color:var(--mut);font-weight:700}
+.stat.hl{background:var(--y);border-color:var(--y)}.stat.hl span{color:#333}
+/* pastki menyu */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{display:grid;justify-items:center;gap:2px;padding:6px;font-size:11px;font-weight:800;color:var(--mut);position:relative}
+nav button svg{width:22px;height:22px}nav button.on{color:var(--ink)}nav button.on svg{background:var(--y);border-radius:10px;padding:2px 10px;width:42px;box-sizing:content-box}
+nav .bd{position:absolute;top:2px;left:calc(50% + 10px);min-width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+/* kirish */
+.login{min-height:100%;display:grid;align-content:center;gap:14px;padding:28px 22px;max-width:420px;margin:0 auto}
+.login .brand{width:64px;height:64px;font-size:36px;border-radius:18px}
+.login h1{margin:0;font-size:26px}.fld{display:grid;gap:6px}.fld label{font-size:12.5px;font-weight:800;color:var(--mut)}
+.fld input{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:17px;outline:none}.fld input:focus{border-color:var(--ink)}
+.ph{display:flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden}.ph span{padding:0 4px 0 14px;font-size:17px;font-weight:700}.ph input{border:0;flex:1;padding:14px 14px 14px 4px}
+.err{color:var(--bad);font-weight:700;font-size:13px;min-height:18px}
+.lang{display:flex;gap:6px}.lang button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:12px}.lang button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* oyna va xabar */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--safe-b));display:grid;gap:12px;animation:up .2s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.chk{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:12px;font-weight:700}.chk input{width:22px;height:22px;accent-color:#111}
+.toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
+.toast.y{background:var(--y);color:#111}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}.pin span{transform:rotate(45deg);font-size:13px}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.2)}
+</style></head><body>
+<div class="app" id="root"></div>
+<script src="../app/vendor/leaflet/leaflet.js"></script>
+<script>
+"use strict";
+// ================= sozlamalar =================
+const LIVE=!!window.PURI_API, API=(window.PURI_API||"").replace(/\/$/,"");
+const BR={yun:{name:"Yunusobod Gallery savdo markazi",lat:41.3646,lng:69.2869},chim:{name:"Çimgan savdo markazi",lat:41.3268,lng:69.3352}};
+let LANG=localStorage.getItem("pk_lang")||"uz";
+const TX={
+uz:{title:"PURI Kuryer",login:"Kiriş",phone:"Telefon raqam",pin:"PIN kod",pinHint:"PIN kodni kassadan oliñ",demoHint:"Namoyiş rejimi: istalgan raqam va PIN bilan kiriñ",
+on:"Işdaman",off:"Dam olyapman",newT:"Yañi",mineT:"Meniñ",accT:"Hisob",pool:"Yañi buyurtmalar",offTitle:"Siz hozir dam olyapsiz",offText:"Yañi buyurtmalarni kõriş uçun yuqoridagi «Işdaman» tugmasini yoqiñ.",
+noPool:"Hozirça boş buyurtma yõq",noPoolT:"Yañisi tuşişi bilan ovozli signal beriladi.",noMine:"Qõliñizda buyurtma yõq",noMineT:"«Yañi» bõlimidan buyurtmani qabul qiliñ.",
+take:"Qabul qilaman",taken:"Buyurtma sizniki",from:"Filial",to:"Mijoz",toBr:"filialgaça",trip:"yetkaziş",km:"km",
+st_accepted:"Oşxona qabul qildi",st_cooking:"Tayyorlanmoqda",st_ready:"Tayyor, olib ketiñ",st_picked:"Yõldasiz",st_onway:"Yõldasiz",st_delivered:"Yetkazildi",readyAt:"tayyor ~",
+step1:"1-qadam: filialdan oliñ",step2:"2-qadam: mijozga yetkaziñ",navBr:"Filialga yõl",navCl:"Mijozga yõl",call:"Qõñğiroq",callBr:"Filialga",picked:"Buyurtmani oldim",delivered:"Yetkazdim",release:"Buyurtmadan voz keçiş",
+cashTake:"Naqd oliñ",paid:"Tõlangan",payWait:"Tõlov kutilmoqda",items:"Tarkibi",comment:"Izoh",client:"Mijoz",total:"Jami",
+confirmDel:"Buyurtma topşirildimi?",cashGot:"Mijozdan naqd oldim:",confirm:"Tasdiqlaş",cancel:"Bekor qiliş",notReady:"Oşxona hali «Tayyor» demadi. Baribir oldiñizmi?",yes:"Ha, oldim",
+gpsOn:"Joylaşuviñiz mijozga kõrinmoqda",gpsWait:"GPS ulanmoqda...",gpsOff:"Joylaşuv yuborilmayapti",gpsErr:"Telefon sozlamalarida joylaşuvga ruxsat beriñ",
+today:"Bugun",delivN:"yetkazildi",sumT:"buyurtmalar summasi",cashHand:"qõlimdagi naqd",cashNote:"Naqd pulni smena oxirida kassaga topşiriñ.",history:"Bugungi buyurtmalar",noHist:"Bugun hali yetkazilmadi",
+profile:"Profil",lang:"Til",logout:"Çiqiş",install:"Telefoniñizga õrnatiñ",installT:"Brauzer menyusidan «Boş ekranga qõşiş» ni tanlañ: ilova belgisi paydo bõladi.",installBtn:"Õrnatiş",
+newOrder:"Yañi buyurtma!",released:"Buyurtma qaytarildi",doneT:"Rahmat! Buyurtma yetkazildi",offline:"Internet yõq. Qayta ulanmoqda...",keepOpen:"Yetkaziş paytida ilovani oçiq qoldiriñ: GPS şunda işlaydi.",
+som:"sõm",naqd:"Naqd",click:"Click",payme:"Payme",courierInCash:"Naqd kuryerda"},
+ru:{title:"PURI Курьер",login:"Войти",phone:"Номер телефона",pin:"PIN-код",pinHint:"PIN-код выдаёт касса",demoHint:"Демо-режим: войдите с любым номером и PIN",
+on:"На смене",off:"Отдыхаю",newT:"Новые",mineT:"Мои",accT:"Итоги",pool:"Новые заказы",offTitle:"Вы сейчас не на смене",offText:"Чтобы видеть новые заказы, включите «На смене» вверху.",
+noPool:"Свободных заказов пока нет",noPoolT:"Когда появится новый, прозвучит сигнал.",noMine:"У вас нет заказов",noMineT:"Примите заказ во вкладке «Новые».",
+take:"Беру заказ",taken:"Заказ ваш",from:"Филиал",to:"Клиент",toBr:"до филиала",trip:"доставка",km:"км",
+st_accepted:"Кухня приняла",st_cooking:"Готовится",st_ready:"Готов, забирайте",st_picked:"Вы в пути",st_onway:"Вы в пути",st_delivered:"Доставлен",readyAt:"готов ~",
+step1:"Шаг 1: заберите в филиале",step2:"Шаг 2: доставьте клиенту",navBr:"Маршрут в филиал",navCl:"Маршрут к клиенту",call:"Позвонить",callBr:"В филиал",picked:"Забрал заказ",delivered:"Доставил",release:"Отказаться от заказа",
+cashTake:"Взять наличными",paid:"Оплачен",payWait:"Ожидает оплаты",items:"Состав",comment:"Комментарий",client:"Клиент",total:"Итого",
+confirmDel:"Заказ передан клиенту?",cashGot:"Получил наличными:",confirm:"Подтвердить",cancel:"Отмена",notReady:"Кухня ещё не отметила «Готов». Всё равно забрали?",yes:"Да, забрал",
+gpsOn:"Клиент видит вас на карте",gpsWait:"Подключаем GPS...",gpsOff:"Геолокация не передаётся",gpsErr:"Разрешите доступ к геолокации в настройках телефона",
+today:"Сегодня",delivN:"доставлено",sumT:"сумма заказов",cashHand:"наличные у меня",cashNote:"Сдайте наличные в кассу в конце смены.",history:"Заказы за сегодня",noHist:"Сегодня ещё нет доставок",
+profile:"Профиль",lang:"Язык",logout:"Выйти",install:"Установите на телефон",installT:"В меню браузера выберите «На главный экран»: появится значок приложения.",installBtn:"Установить",
+newOrder:"Новый заказ!",released:"Заказ возвращён",doneT:"Спасибо! Заказ доставлен",offline:"Нет интернета. Переподключаемся...",keepOpen:"Во время доставки держите приложение открытым: так работает GPS.",
+som:"сум",naqd:"Наличные",click:"Click",payme:"Payme",courierInCash:"Наличные у курьера"}};
+const t=k=>(TX[LANG]||TX.uz)[k]??k;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>(+n||0).toLocaleString("ru-RU").replace(/[,\u00a0]/g," ")+" "+t("som"),hm=ms=>ms?new Date(ms).toTimeString().slice(0,5):"";
+function km(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dg=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const kmS=v=>v==null?"":(v<1?Math.round(v*1000)+" m":v.toFixed(1)+" "+t("km"));
+const itemName=i=>LANG==="ru"&&i.ru?i.ru:i.name;
+
+// ================= namoyish rejimi (serversiz) =================
+// Taomlar va narxlar ilova menyusidan olingan (app/data.js), manzillar namuna.
+const DEMO=(()=>{
+  const MENU={x1:["Mol gõştli xinkali","Хинкали с говядиной",14000],h1:["Adjaruli xaçapuri","Хачапури по-аджарски",49000],g6:["Tovuq şaşlik","Шашлык из курицы",14000],
+    s1:["Xarço şõrva","Суп харчо",38000],i5:["Qaymoqli qõziqorin sousida tovuq, guruç bilan","Курица в сливочно-грибном соусе с рисом",53000],d1:["Rezavorli limonad 0,4 l","Ягодный лимонад 0,4 л",28000],x2:["Qõziqorinli xinkali","Хинкали с грибами",17000],a2:["Gruzinça salat","Грузинский салат",38000]};
+  const SAMPLES=[
+    {branch:"yun",address:"Yunusobod 11-mavze, 7-uy, 2-podyezd",lat:41.3735,lng:69.2952,items:{x1:10,h1:1,d1:2},pay:"cash",comment:"Domofon 24, 4-qavat",name:"Aziz"},
+    {branch:"chim",address:"Mirzo Ulugbek tumani, Buyuk Ipak Yõli 45",lat:41.3302,lng:69.3478,items:{i5:2,s1:1},pay:"click",comment:"",name:"Malika"},
+    {branch:"yun",address:"Amir Temur şoh koçasi 108, ofis 3",lat:41.3459,lng:69.2848,items:{g6:4,x2:6,a2:1},pay:"payme",comment:"Qõñğiroq qilmasdan oldin SMS yoziñ",name:"Jasur"},
+    {branch:"chim",address:"Feruza mavzesi, 3-uy",lat:41.3185,lng:69.3443,items:{h1:2,d1:1},pay:"cash",comment:"",name:"Dilnoza"}];
+  let id=1040,ver=1,me={id:1,name:"Demo kuryer",phone:"998901234567",online:false,lat:41.3561,lng:69.3015,at:Date.now()};
+  const orders=[];let si=0;
+  function mk(status){const s=SAMPLES[si++%SAMPLES.length],now=Date.now();
+    const items=Object.entries(s.items).map(([k,n])=>({id:k,name:MENU[k][0],ru:MENU[k][1],price:MENU[k][2],n}));
+    const o={id:++id,mode:"del",status,branch:{id:s.branch,...BR[s.branch],phone:s.branch==="yun"?"+998 99 899 69 88":"+998 99 437 95 29"},dest:{lat:s.lat,lng:s.lng},address:s.address,
+      items,sum:items.reduce((a,i)=>a+i.price*i.n,0),pay:s.pay,pay_status:s.pay==="cash"?"cash":"paid",comment:s.comment,name:s.name,phone:"+99890"+(1000000+Math.floor(Math.random()*8999999)),
+      times:{new:now-60000,accepted:now-40000,...(status!=="accepted"?{cooking:now-30000}:{}),...(status==="ready"?{ready:now}:{})},created:now-60000,courier_id:null};
+    o.est={ready:status==="ready"?now:now+(status==="cooking"?6:12)*60000};orders.push(o);ver++;return o}
+  mk("ready");mk("cooking");
+  // oshxona: tayyorlanmoqda -> tayyor; vaqti-vaqti bilan yangi buyurtma
+  setInterval(()=>{const now=Date.now();for(const o of orders){if(o.status==="accepted"&&now-o.times.accepted>15000){o.status="cooking";o.times.cooking=now;ver++}
+      else if(o.status==="cooking"&&now-o.times.cooking>25000){o.status="ready";o.times.ready=o.est.ready=now;ver++}}
+    if(me.online&&orders.filter(o=>!o.courier_id&&["accepted","cooking","ready"].includes(o.status)).length<2&&Math.random()<.5)mk("accepted")},5000);
+  // GPS yo'q bo'lsa kuryerni yo'l bo'ylab siljitish
+  setInterval(()=>{if(realGps)return;const a=orders.find(o=>o.courier_id===me.id&&["accepted","cooking","ready","picked"].includes(o.status));if(!a)return;
+    const tg=a.status==="picked"?a.dest:a.branch,d=km(me.lat,me.lng,tg.lat,tg.lng);if(d<.03)return;const f=Math.min(1,.15/d);
+    me.lat+=(tg.lat-me.lat)*f;me.lng+=(tg.lng-me.lng)*f;me.at=Date.now();ver++},2000);
+  const view=(o,mine)=>{const x={...o,est:{...o.est}};if(o.status==="picked"&&o.dest){x.est.distKm=km(me.lat,me.lng,o.dest.lat,o.dest.lng);x.est.arrive=Date.now()+(x.est.distKm*1.35/25)*3600000+180000}
+    if(!mine){delete x.phone;delete x.name}return x};
+  function state(){const live=orders.filter(o=>o.courier_id===me.id&&["accepted","cooking","ready","picked","onway"].includes(o.status));
+    const hist=orders.filter(o=>o.courier_id===me.id&&o.status==="delivered").reverse();
+    return{ver,me:{...me},active:live.map(o=>view(o,true)),pool:me.online?orders.filter(o=>!o.courier_id&&["accepted","cooking","ready"].includes(o.status)).map(o=>view(o,false)):[],
+      history:hist.map(o=>({id:o.id,sum:o.sum,pay:o.pay,pay_status:o.pay_status,address:o.address,delivered:o.times.delivered})),
+      stats:{delivered:hist.length,sum:hist.reduce((a,o)=>a+o.sum,0),cashOnHand:hist.filter(o=>o.pay_status==="courier").reduce((a,o)=>a+o.sum,0)}}}
+  let realGps=false;
+  return{async call(p,b){await new Promise(r=>setTimeout(r,150));
+    if(p==="/api/c/login")return{tok:"demo",me};
+    if(p==="/api/c/state")return state();
+    if(p==="/api/c/online"){me.online=!!b.online;if(me.online&&!orders.some(o=>!o.courier_id&&o.status!=="delivered"))mk("ready");ver++;return state()}
+    if(p==="/api/c/loc"){realGps=true;Object.assign(me,{lat:b.lat,lng:b.lng,at:Date.now()});return{ok:true}}
+    const m=p.match(/\/api\/c\/orders\/(\d+)\/(\w+)/);if(m){const o=orders.find(x=>x.id===+m[1]),a=m[2];
+      if(a==="take"){if(o.courier_id)throw new Error("Bu buyurtmani boşqa kuryer oldi");o.courier_id=me.id}
+      if(a==="release"){o.courier_id=null}
+      if(a==="picked"){o.status="picked";o.times.picked=Date.now();o.times.ready=o.times.ready||Date.now()}
+      if(a==="delivered"){o.status="delivered";o.times.delivered=Date.now();if(o.pay==="cash")o.pay_status="courier"}
+      ver++;return state()}
+    throw new Error("?")},get ver(){return ver}}})();
+
+// ================= server bilan aloqa =================
+let TOK=localStorage.getItem("pk_tok")||"",S=null,tab="new",busy=false,netErr=false;
+async function api(p,b){
+  if(!LIVE)return DEMO.call(p,b);
+  const r=await fetch(API+p,{method:b?"POST":"GET",headers:{"content-type":"application/json","x-courier":TOK},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&p!=="/api/c/login"){logout();throw new Error(j.error||"401")}
+  if(!r.ok)throw new Error(j.error||"Xato");return j}
+function toast(msg,y){const d=document.createElement("div");d.className="toast"+(y?" y":"");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+let actx=null;function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(()=>o.frequency.value=1320,160);setTimeout(()=>o.frequency.value=1760,320);setTimeout(()=>o.stop(),480)}catch{}navigator.vibrate&&navigator.vibrate([200,100,200])}
+
+let seenPool=null;
+function apply(st){const prev=S;S=st;
+  const ids=new Set(st.pool.map(o=>o.id));
+  if(seenPool&&st.me.online&&[...ids].some(i=>!seenPool.has(i))){beep();toast(t("newOrder"),true)}
+  seenPool=ids;
+  if(prev&&prev.active.length<st.active.length&&tab==="new")tab="mine";
+  gpsPlan();draw()}
+async function refresh(){try{apply(await api("/api/c/state"));netErr=false}catch(e){if(TOK)netErr=true}}
+// uzun so'rov: server o'zgarish bo'lishi bilan javob beradi
+async function loop(){let v=-1;while(TOK){try{
+    if(LIVE){const r=await fetch(`${API}/api/c/stream?v=${v}&tok=${TOK}`).then(r=>{if(r.status===401){logout();throw 0}return r.json()});if(r.ver!==v){v=r.ver;await refresh()}}
+    else{if(DEMO.ver!==v){v=DEMO.ver;await refresh()}await new Promise(r=>setTimeout(r,1000))}
+    if(netErr){netErr=false;draw()}
+  }catch{netErr=true;draw();await new Promise(r=>setTimeout(r,3000))}}}
+setInterval(()=>{if(TOK&&S)refresh()},30000);// vaqt va masofalarni yangilab turish
+
+// ================= GPS =================
+let watch=null,pos=null,gpsErr="",sentAt=0,wake=null;
+function gpsPlan(){const need=S&&S.me.online;
+  if(need&&watch==null&&navigator.geolocation){watch=navigator.geolocation.watchPosition(p=>{pos=p.coords;gpsErr="";
+      const moving=S&&S.active.some(o=>["picked","onway"].includes(o.status)),gap=moving?8000:30000;
+      if(Date.now()-sentAt>gap){sentAt=Date.now();api("/api/c/loc",{lat:pos.latitude,lng:pos.longitude}).catch(()=>{})}
+      updMap()},e=>{gpsErr=e.message||"GPS";draw()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+  if(!need&&watch!=null){navigator.geolocation.clearWatch(watch);watch=null}
+  // yetkazish paytida ekran o'chmasin (GPS to'xtamasligi uchun)
+  const moving=S&&S.active.length>0;
+  if(moving&&!wake&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{wake=w;w.addEventListener("release",()=>wake=null)}).catch(()=>{});
+  if(!moving&&wake){wake.release();wake=null}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake=null;gpsPlan();refresh()}});
+const myPos=()=>pos?{lat:pos.latitude,lng:pos.longitude}:(S&&S.me.lat?{lat:S.me.lat,lng:S.me.lng}:null);
+
+// ================= ekranlar =================
+const ICO={new:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8H8M15 6h3l3 6"/></svg>',
+acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'};
+function stChip(o){const c=o.status==="ready"?"ok":["picked","onway"].includes(o.status)?"dark":"wait";
+  return `<span class="chip ${c}">${t("st_"+o.status)}${["accepted","cooking"].includes(o.status)&&o.est&&o.est.ready?` · ${t("readyAt")}${hm(o.est.ready)}`:""}</span>`}
+function payChip(o){if(o.pay==="cash")return o.pay_status==="paid"?`<span class="chip ok">${t("naqd")} · ${t("paid")}</span>`:`<span class="chip cash">${t("naqd")}: ${fmt(o.sum)}</span>`;
+  return `<span class="chip ${o.pay_status==="paid"?"ok":"wait"}">${t(o.pay)} · ${o.pay_status==="paid"?t("paid"):t("payWait")}</span>`}
+function route(o){const p=myPos(),toBr=p?km(p.lat,p.lng,o.branch.lat,o.branch.lng):null,trip=o.dest?km(o.branch.lat,o.branch.lng,o.dest.lat,o.dest.lng):null;
+  return `<div class="route"><span class="d b"></span><div><b>${esc(o.branch.name)}</b><div class="t">${t("from")}${toBr!=null?` · ${kmS(toBr)} ${t("toBr")}`:""}</div></div>
+  <span class="ln"></span><span></span><span class="d"></span><div><b>${esc(o.address)}</b><div class="t">${t("to")}${trip!=null?` · ${kmS(trip*1.35)} ${t("trip")}`:""}</div></div></div>`}
+function poolCard(o){return `<div class="card"><div class="row"><span class="no">№ ${o.id}</span>${stChip(o)}</div>${route(o)}
+  <div class="row"><span class="t">${o.items.reduce((a,i)=>a+i.n,0)} ta · ${o.items.length} xil</span>${payChip(o)}</div>
+  <button class="btn y" data-a="take" data-id="${o.id}">${t("take")}</button></div>`}
+function navUrl(lat,lng,txt){return lat!=null?`https://yandex.uz/maps/?rtext=~${lat},${lng}&rtt=auto`:`https://yandex.uz/maps/?text=${encodeURIComponent(txt||"")}`}
+function activeCard(o,i){const got=["picked","onway"].includes(o.status);
+  return `<div class="card"><div class="row"><span class="no">№ ${o.id}</span>${stChip(o)}</div>
+  <div class="steps"><div class="on"></div><div class="${got?"on":""}"></div></div>
+  <div class="big">${got?t("step2"):t("step1")}</div>
+  ${i===0?`<div class="map" id="map"></div>`:""}
+  ${got?`<div><b style="font-size:16px">${esc(o.address)}</b>${o.est&&o.est.distKm!=null?`<div class="t">${kmS(o.est.distKm)} · ~${hm(o.est.arrive)}</div>`:""}</div>
+    ${o.comment?`<div class="chk" style="font-weight:600">💬 ${esc(o.comment)}</div>`:""}
+    <div class="two"><a class="btn s sm" target="_blank" href="${navUrl(o.dest&&o.dest.lat,o.dest&&o.dest.lng,o.address)}">🧭 ${t("navCl")}</a><a class="btn s sm" href="tel:${esc(o.phone)}">📞 ${t("call")}</a></div>
+    <div class="t">${t("client")}: <b style="color:#111">${esc(o.name||"")} ${esc(o.phone)}</b></div>`
+  :`${route(o)}<div class="two"><a class="btn s sm" target="_blank" href="${navUrl(o.branch.lat,o.branch.lng)}">🧭 ${t("navBr")}</a>${o.branch.phone?`<a class="btn s sm" href="tel:${esc(o.branch.phone)}">📞 ${t("callBr")}</a>`:""}</div>`}
+  <div class="paybox ${o.pay==="cash"&&o.pay_status!=="paid"?"cash":o.pay_status==="paid"?"paid":"pend"}"><span>${o.pay==="cash"&&o.pay_status!=="paid"?t("cashTake"):(o.pay==="cash"?t("naqd"):t(o.pay))+" · "+(o.pay_status==="paid"?t("paid"):t("payWait"))}</span><span>${fmt(o.sum)}</span></div>
+  <details><summary class="t" style="font-weight:800;cursor:pointer">${t("items")} (${o.items.reduce((a,i)=>a+i.n,0)})</summary><div class="items" style="margin-top:8px">${o.items.map(i=>`<div class="row"><span>${esc(itemName(i))}</span><b>× ${i.n}</b></div>`).join("")}</div></details>
+  <div class="gps"><span class="dt ${watch!=null&&pos?"on":""}"></span>${watch!=null?(pos?t("gpsOn"):t("gpsWait")):t("gpsOff")}</div>${gpsErr?`<div class="t" style="color:var(--bad)">${t("gpsErr")}</div>`:""}
+  ${got?`<button class="btn k" data-a="deliver" data-id="${o.id}">✓ ${t("delivered")}</button>`
+       :`<button class="btn y" data-a="picked" data-id="${o.id}">${t("picked")}</button><button class="link" data-a="release" data-id="${o.id}">${t("release")}</button>`}
+  </div>`}
+function empty(ic,title,txt,btn){return `<div class="empty"><div class="ic">${ic}</div><b>${title}</b><span>${txt}</span>${btn||""}</div>`}
+function scrNew(){if(!S.me.online)return empty("😴",t("offTitle"),t("offText"),`<button class="btn y" data-a="online" style="max-width:260px">${t("on")}</button>`);
+  return `<h2>${t("pool")} <small>${S.pool.length}</small></h2>${S.pool.map(poolCard).join("")||empty("🛵",t("noPool"),t("noPoolT"))}`}
+function scrMine(){return S.active.length?S.active.map(activeCard).join("")+`<div class="t" style="text-align:center">${t("keepOpen")}</div>`:empty("📦",t("noMine"),t("noMineT"))}
+function scrAcc(){const s=S.stats;
+  return `<h2>${t("today")}</h2><div class="stats"><div class="stat"><b>${s.delivered}</b><span>${t("delivN")}</span></div><div class="stat"><b>${(s.sum/1000).toLocaleString("ru-RU")}k</b><span>${t("sumT")}</span></div><div class="stat hl"><b>${(s.cashOnHand/1000).toLocaleString("ru-RU")}k</b><span>${t("cashHand")}</span></div></div>
+  ${s.cashOnHand?`<div class="t">${t("cashNote")}</div>`:""}
+  <h2>${t("history")}</h2>${S.history.length?`<div class="card">${S.history.map(h=>`<div class="row"><div><b>№ ${h.id}</b> <span class="t">${hm(h.delivered)}</span><div class="t">${esc(h.address)}</div></div><div style="text-align:right"><b>${fmt(h.sum)}</b><div class="t">${h.pay==="cash"?(h.pay_status==="courier"?t("courierInCash"):t("naqd")):t(h.pay)}</div></div></div>`).join("")}</div>`:`<div class="card t">${t("noHist")}</div>`}
+  <h2>${t("profile")}</h2><div class="card"><div class="row"><b>${esc(S.me.name)}</b><span class="t">+${esc(S.me.phone)}</span></div>
+  <div class="row"><span class="t">${t("lang")}</span>${langSw()}</div>
+  ${installBox()}<button class="btn s sm" data-a="logout">${t("logout")}</button></div>`}
+const langSw=()=>`<div class="lang"><button data-lang="uz" class="${LANG==="uz"?"on":""}">Õzbekça</button><button data-lang="ru" class="${LANG==="ru"?"on":""}">Русский</button></div>`;
+let instEvt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;draw()});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function installBox(){if(standalone())return"";return `<div class="chk" style="display:grid;gap:6px;font-weight:600"><b>📲 ${t("install")}</b><span class="t">${t("installT")}</span>${instEvt?`<button class="btn y sm" data-a="install">${t("installBtn")}</button>`:""}</div>`}
+function scrLogin(){return `<div class="login"><div class="brand">P</div><h1>${t("title")}</h1>${langSw()}
+  ${LIVE?"":`<div class="chip cash" style="justify-self:start">${t("demoHint")}</div>`}
+  <div class="fld"><label>${t("phone")}</label><div class="ph"><span>+998</span><input id="ph" inputmode="numeric" autocomplete="tel" placeholder="90 123 45 67" maxlength="12"></div></div>
+  <div class="fld"><label>${t("pin")}</label><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+  <div class="err" id="err"></div><button class="btn y" data-a="login">${t("login")}</button><span class="t">${t("pinHint")}</span></div>`}
+function draw(){const R=$("#root");
+  if(!TOK){if(!$("#ph"))R.innerHTML=scrLogin();return}
+  if(!S){R.innerHTML=`<div class="empty" style="margin-top:30vh">...</div>`;return}
+  const keepScroll=scrollY,open=[...document.querySelectorAll("details[open]")].length>0;
+  R.innerHTML=`<div class="top"><div class="brand">P</div><div class="who"><b>${esc(S.me.name)}</b><span>${S.me.online?t("on"):t("off")}</span></div>
+    <button class="sw ${S.me.online?"on":""}" data-a="online">${S.me.online?t("on"):t("off")}<i></i></button></div>
+    ${LIVE?"":`<div class="demo">${LANG==="ru"?"Демо: заказы ненастоящие":"Namoyiş: buyurtmalar haqiqiy emas"}</div>`}
+    ${netErr?`<div class="demo" style="background:var(--bad);color:#fff">${t("offline")}</div>`:""}
+    <main>${tab==="new"?scrNew():tab==="mine"?scrMine():scrAcc()}</main>
+    <nav><div class="in">${[["new",t("newT"),S.pool.length],["mine",t("mineT"),S.active.length],["acc",t("accT"),0]].map(([k,l,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${ICO[k]}${l}${n?`<span class="bd">${n}</span>`:""}</button>`).join("")}</div></nav>`;
+  if(open)document.querySelectorAll("details").forEach(d=>d.open=true);
+  scrollTo(0,keepScroll);mapInit()}
+
+// ================= xarita =================
+let map=null,mk={};
+function mapInit(){const el=$("#map");if(!el||!window.L||!L.map){map=null;return}
+  const o=S.active[0];map=L.map(el,{zoomControl:false,attributionControl:false});mk={};
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+  const pin=(c,e)=>L.divIcon({className:"",html:`<div class="pin" style="background:${c}"><span>${e}</span></div>`,iconSize:[26,26],iconAnchor:[13,26]});
+  mk.br=L.marker([o.branch.lat,o.branch.lng],{icon:pin("#111","🏠")}).addTo(map);
+  if(o.dest)mk.cl=L.marker([o.dest.lat,o.dest.lng],{icon:pin("#FFD60A","📍")}).addTo(map);
+  updMap(true)}
+function updMap(fit){if(!map||!S||!S.active[0])return;const p=myPos();
+  if(p){if(!mk.me)mk.me=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);else mk.me.setLatLng([p.lat,p.lng])}
+  if(fit){const o=S.active[0],got=["picked","onway"].includes(o.status),pts=[];if(p)pts.push([p.lat,p.lng]);
+    if(got&&o.dest)pts.push([o.dest.lat,o.dest.lng]);else pts.push([o.branch.lat,o.branch.lng]);if(pts.length<2&&o.dest)pts.push([o.dest.lat,o.dest.lng]);
+    map.fitBounds(pts,{padding:[34,34],maxZoom:16})}}
+
+// ================= tugmalar =================
+function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="in">${html}</div>`;document.body.appendChild(d);
+  return new Promise(ok=>d.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(e.target===d){d.remove();ok(null)}else if(b){const v=b.dataset.r;const c=d.querySelector("input[type=checkbox]");d.remove();ok(v==="1"?{cash:c?c.checked:true}:null)}}))}
+async function act(a,id){if(busy)return;busy=true;try{
+  if(a==="login"){const ph=($("#ph").value||"").replace(/\D/g,""),pin=$("#pin").value;$("#err").textContent="";
+    if(ph.length<9||pin.length<4){$("#err").textContent=t("phone")+" / "+t("pin")+"?";return}
+    const r=await api("/api/c/login",{phone:"998"+ph.slice(-9),pin});TOK=r.tok;localStorage.setItem("pk_tok",TOK);await refresh();loop()}
+  if(a==="online"){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch{}apply(await api("/api/c/online",{online:!S.me.online}))}
+  if(a==="take"){apply(await api(`/api/c/orders/${id}/take`,{}));tab="mine";toast(t("taken"),true);draw()}
+  if(a==="release"){if(!(await sheet(`<b class="big">${t("release")}?</b><div class="two"><button class="btn s" data-r="0">${t("cancel")}</button><button class="btn k" data-r="1">${t("confirm")}</button></div>`)))return;
+    apply(await api(`/api/c/orders/${id}/release`,{}));toast(t("released"))}
+  if(a==="picked"){const o=S.active.find(x=>x.id===+id);
+    if(o&&o.status!=="ready"&&!(await sheet(`<b class="big">${t("notReady")}</b><div class="two"><button class="btn s" data-r="0">${t("cancel")}</button><button class="btn y" data-r="1">${t("yes")}</button></div>`)))return;
+    const p=myPos();apply(await api(`/api/c/orders/${id}/picked`,p||{}))}
+  if(a==="deliver"){const o=S.active.find(x=>x.id===+id),cash=o.pay==="cash"&&o.pay_status!=="paid";
+    const r=await sheet(`<b class="big">${t("confirmDel")}</b><div class="t">№ ${o.id} · ${esc(o.address)}</div>
+      ${cash?`<label class="chk"><input type="checkbox" checked> ${t("cashGot")} ${fmt(o.sum)}</label>`:""}
+      <div class="two"><button class="btn s" data-r="0">${t("cancel")}</button><button class="btn k" data-r="1">${t("confirm")}</button></div>`);
+    if(!r)return;if(cash&&!r.cash)return;const p=myPos();apply(await api(`/api/c/orders/${id}/delivered`,p||{}));toast(t("doneT"),true);if(!S.active.length)tab=S.pool.length?"new":"acc";draw()}
+  if(a==="logout"){if(S&&S.active.some(o=>["picked","onway"].includes(o.status)))return toast(LANG==="ru"?"Сначала доставьте заказ":"Avval buyurtmani yetkaziñ");
+    if(S&&S.me.online)await api("/api/c/online",{online:false}).catch(()=>{});logout()}
+  if(a==="install"&&instEvt){instEvt.prompt();instEvt=null}
+}catch(e){if($("#err"))$("#err").textContent=e.message;else toast(e.message);if(a==="take")refresh()}finally{busy=false}}
+function logout(){TOK="";S=null;seenPool=null;localStorage.removeItem("pk_tok");if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}$("#root").innerHTML="";draw()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-tab],[data-lang]");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;scrollTo(0,0);draw();return}
+  if(b.dataset.lang){LANG=b.dataset.lang;localStorage.setItem("pk_lang",LANG);document.documentElement.lang=LANG;if(!TOK)$("#root").innerHTML="";draw();return}
+  act(b.dataset.a,b.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!TOK)act("login")});
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.documentElement.lang=LANG;draw();if(TOK){refresh();loop()}
+</script></body></html>

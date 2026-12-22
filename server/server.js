@@ -276,6 +276,132 @@ function paymeRpc(req, m) {
   return { error: PE.method };
 }
 
+// ---------- kuryerlar (ilova: /kuryer/) ----------
+db.exec(`CREATE TABLE IF NOT EXISTS couriers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT UNIQUE, pin TEXT,
+  tok TEXT, active INTEGER DEFAULT 1, online INTEGER DEFAULT 0, lat REAL, lng REAL, at INTEGER, created INTEGER);`);
+try { db.exec("ALTER TABLE orders ADD COLUMN courier_id INTEGER"); } catch { /* ustun bor */ }
+const normPhone = p => { const d = String(p || "").replace(/\D/g, ""); return d.length === 9 ? "998" + d : d; };
+const hashPin = (pin, salt = crypto.randomBytes(8).toString("hex")) => salt + ":" + crypto.scryptSync(String(pin), salt, 32).toString("hex");
+const pinOk = (pin, stored) => { const [s] = String(stored || "").split(":"); return !!s && safeEq(hashPin(pin, s), stored); };
+const courierOut = c => c && ({ id: c.id, name: c.name, phone: c.phone, active: !!c.active, online: !!c.online, lat: c.lat, lng: c.lng, at: c.at });
+const courierByTok = t => t && /^[a-f0-9]{48}$/.test(t) ? db.prepare("SELECT * FROM couriers WHERE tok=? AND active=1").get(t) : null;
+const POOL_ST = ["accepted", "cooking", "ready"], LIVE_ST = ["accepted", "cooking", "ready", "picked", "onway"];
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function courierView(o, mine) {
+  const p = publicOrder(o);
+  if (!mine) { delete p.courier; return p; } // bo'sh buyurtmada mijoz telefoni ko'rinmaydi
+  return { ...p, phone: o.phone, name: o.name, comment: o.comment };
+}
+function courierState(c) {
+  const live = db.prepare(`SELECT * FROM orders WHERE courier_id=? AND status IN (${LIVE_ST.map(() => "?").join()}) ORDER BY id`).all(c.id, ...LIVE_ST).map(rowToOrder);
+  const pool = c.online ? db.prepare(`SELECT * FROM orders WHERE mode='del' AND courier_id IS NULL AND IFNULL(courier_name,'')='' AND status IN (${POOL_ST.map(() => "?").join()}) ORDER BY id`).all(...POOL_ST).map(rowToOrder) : [];
+  const hist = db.prepare("SELECT * FROM orders WHERE courier_id=? AND status='delivered' AND created>? ORDER BY id DESC").all(c.id, dayStart()).map(rowToOrder);
+  const cash = db.prepare("SELECT IFNULL(SUM(sum),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s;
+  return {
+    ver, me: courierOut(c), active: live.map(o => courierView(o, true)), pool: pool.map(o => courierView(o, false)),
+    history: hist.map(o => ({ id: o.id, sum: o.sum, pay: o.pay, pay_status: o.pay_status, address: o.address, delivered: o.times.delivered })),
+    stats: { delivered: hist.length, sum: hist.reduce((s, o) => s + o.sum, 0), cashOnHand: cash },
+  };
+}
+const loginFails = new Map();
+async function courierApi(req, res, P, M, u) {
+  if (P === "/api/c/login" && M === "POST") {
+    const b = parseBody(await body(req), "json"), ph = normPhone(b.phone), f = loginFails.get(ph) || { n: 0, t: 0 };
+    if (f.n >= 5 && Date.now() - f.t < 10 * 60000) return send(res, 429, { error: "Kõp urinişlar. 10 daqiqadan keyin qayta urinib kõriñ" });
+    const c = db.prepare("SELECT * FROM couriers WHERE phone=? AND active=1").get(ph);
+    if (!c || !pinOk(b.pin, c.pin)) { loginFails.set(ph, { n: f.n + 1, t: Date.now() }); return send(res, 401, { error: "Telefon yoki PIN notõğri" }); }
+    loginFails.delete(ph);
+    const t = crypto.randomBytes(24).toString("hex");
+    db.prepare("UPDATE couriers SET tok=? WHERE id=?").run(t, c.id);
+    return send(res, 200, { tok: t, me: courierOut(c) });
+  }
+  const c = courierByTok(req.headers["x-courier"] || u.searchParams.get("tok"));
+  if (!c) return send(res, 401, { error: "Qaytadan kiriñ" });
+  if (P === "/api/c/state" && M === "GET") return send(res, 200, courierState(c));
+  if (P === "/api/c/stream" && M === "GET") { // yangi buyurtma yoki o'zgarishni kutadi
+    const v = +u.searchParams.get("v");
+    if (v !== ver) return send(res, 200, { ver });
+    const done = () => { waiters.delete(done); clearTimeout(tm); if (!res.writableEnded) send(res, 200, { ver }); };
+    const tm = setTimeout(done, 25000); waiters.add(done); req.on("close", () => { waiters.delete(done); clearTimeout(tm); });
+    return;
+  }
+  if (P === "/api/c/online" && M === "POST") {
+    const b = parseBody(await body(req), "json");
+    if (!b.online && db.prepare(`SELECT 1 FROM orders WHERE courier_id=? AND status IN ('picked','onway')`).get(c.id)) return send(res, 400, { error: "Avval qõliñizdagi buyurtmani yetkaziñ" });
+    db.prepare("UPDATE couriers SET online=? WHERE id=?").run(b.online ? 1 : 0, c.id); bump();
+    return send(res, 200, courierState(db.prepare("SELECT * FROM couriers WHERE id=?").get(c.id)));
+  }
+  if (P === "/api/c/loc" && M === "POST") {
+    const b = parseBody(await body(req), "json");
+    if (!Number.isFinite(+b.lat) || !Number.isFinite(+b.lng) || b.lat === null) return send(res, 400, { error: "Joylaşuv yõq" });
+    const now = Date.now();
+    db.prepare("UPDATE couriers SET lat=?,lng=?,at=? WHERE id=?").run(+b.lat, +b.lng, now, c.id);
+    // mijoz xaritasi uchun: kuryerdagi buyurtmalar (bump shart emas, mijoz o'zi so'rab turadi)
+    db.prepare("UPDATE orders SET c_lat=?,c_lng=?,c_at=? WHERE courier_id=? AND status IN ('accepted','cooking','ready','picked','onway')").run(+b.lat, +b.lng, now, c.id);
+    return send(res, 200, { ok: true });
+  }
+  let m;
+  if ((m = P.match(/^\/api\/c\/orders\/(\d+)\/(take|release|picked|delivered)$/)) && M === "POST") {
+    const o = getOrder(m[1]), act = m[2], b = parseBody(await body(req), "json");
+    if (!o || o.mode !== "del") return send(res, 404, { error: "Buyurtma topilmadi" });
+    if (act === "take") {
+      if (!c.online) return send(res, 400, { error: "Avval «Işdaman» tugmasini yoqiñ" });
+      const r = db.prepare(`UPDATE orders SET courier_id=?,courier_name=?,courier_phone=? WHERE id=? AND courier_id IS NULL AND IFNULL(courier_name,'')='' AND status IN ('accepted','cooking','ready')`)
+        .run(c.id, c.name, "+" + c.phone, o.id);
+      if (!r.changes) return send(res, 409, { error: "Bu buyurtmani boşqa kuryer oldi" });
+      bump(); return send(res, 200, courierState(c));
+    }
+    if (o.courier_id !== c.id) return send(res, 403, { error: "Bu buyurtma sizga biriktirilmagan" });
+    if (act === "release") {
+      if (!POOL_ST.includes(o.status)) return send(res, 400, { error: "Buyurtma allaqaçon olingan" });
+      db.prepare("UPDATE orders SET courier_id=NULL,courier_name=NULL,courier_phone=NULL,courier_tok=NULL,c_lat=NULL,c_lng=NULL,c_at=NULL WHERE id=?").run(o.id);
+      bump(); return send(res, 200, courierState(c));
+    }
+    if (Number.isFinite(+b.lat) && b.lat !== null && b.lat !== undefined) { o.c_lat = +b.lat; o.c_lng = +b.lng; o.c_at = Date.now(); }
+    if (act === "picked") {
+      if (!POOL_ST.includes(o.status)) return send(res, 400, { error: "Holat notõğri" });
+      o.times.ready = o.times.ready || Date.now(); setStatus(o, "picked");
+    } else {
+      if (!["picked", "onway"].includes(o.status)) return send(res, 400, { error: "Avval «Buyurtmani oldim» ni bosiñ" });
+      if (o.pay === "cash" && o.pay_status !== "paid") o.pay_status = "courier"; // naqd pul kuryer qo'lida, kassaga topshiradi
+      setStatus(o, "delivered");
+    }
+    return send(res, 200, courierState(c));
+  }
+  return send(res, 404, { error: "Topilmadi" });
+}
+// kassa: kuryerlar ro'yxati va boshqaruvi
+async function staffCouriers(req, res, P, M) {
+  if (P === "/api/staff/couriers" && M === "GET") {
+    const rows = db.prepare("SELECT * FROM couriers ORDER BY active DESC, online DESC, name").all();
+    return send(res, 200, { couriers: rows.map(c => ({
+      ...courierOut(c),
+      busy: db.prepare("SELECT COUNT(*) n FROM orders WHERE courier_id=? AND status IN ('accepted','cooking','ready','picked','onway')").get(c.id).n,
+      today: db.prepare("SELECT COUNT(*) n FROM orders WHERE courier_id=? AND status='delivered' AND created>?").get(c.id, dayStart()).n,
+      cashOnHand: db.prepare("SELECT IFNULL(SUM(sum),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s,
+    })) });
+  }
+  if (P === "/api/staff/couriers" && M === "POST") {
+    const b = parseBody(await body(req), "json"), ph = normPhone(b.phone), name = String(b.name || "").trim().slice(0, 60);
+    if (!name || ph.length < 12) return send(res, 400, { error: "Ism va telefonni toʻliq yoziñ" });
+    if (!/^\d{4,6}$/.test(String(b.pin || ""))) return send(res, 400, { error: "PIN 4–6 ta raqam bõlsin" });
+    try { db.prepare("INSERT INTO couriers(name,phone,pin,created) VALUES(?,?,?,?)").run(name, ph, hashPin(b.pin), Date.now()); }
+    catch { return send(res, 400, { error: "Bu telefon bilan kuryer bor" }); }
+    bump(); return send(res, 200, { ok: true });
+  }
+  let m;
+  if ((m = P.match(/^\/api\/staff\/couriers\/(\d+)$/)) && M === "POST") {
+    const c = db.prepare("SELECT * FROM couriers WHERE id=?").get(+m[1]); if (!c) return send(res, 404, { error: "Topilmadi" });
+    const b = parseBody(await body(req), "json");
+    if (b.name) db.prepare("UPDATE couriers SET name=? WHERE id=?").run(String(b.name).slice(0, 60), c.id);
+    if (b.pin !== undefined) { if (!/^\d{4,6}$/.test(String(b.pin))) return send(res, 400, { error: "PIN 4–6 ta raqam bõlsin" }); db.prepare("UPDATE couriers SET pin=?,tok=NULL WHERE id=?").run(hashPin(b.pin), c.id); }
+    if (b.active !== undefined) db.prepare("UPDATE couriers SET active=?,online=0,tok=CASE WHEN ? THEN tok ELSE NULL END WHERE id=?").run(b.active ? 1 : 0, b.active ? 1 : 0, c.id);
+    if (b.cash_received) db.prepare("UPDATE orders SET pay_status='paid' WHERE courier_id=? AND pay='cash' AND pay_status='courier'").run(c.id);
+    bump(); return send(res, 200, { ok: true });
+  }
+  return null;
+}
+
 // ---------- statik fayllar ----------
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 function serveFile(req, res, root, rel) {
@@ -295,13 +421,18 @@ function serveFile(req, res, root, rel) {
 
 // ---------- marshrutlar ----------
 const PUB = path.join(__dirname, "public");
+const COURIER_DIR = path.resolve(E.COURIER_DIR || path.join(__dirname, "..", "kuryer"));
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), P = u.pathname, M = req.method;
     if (P === "/") { res.writeHead(302, { location: "/app/" }); return res.end(); }
     if (P === "/app/config.js") { res.writeHead(200, { "content-type": "text/javascript", "cache-control": "no-store" }); return res.end(`window.PURI_API=location.origin;`); }
     if (P.startsWith("/app/")) return serveFile(req, res, APP_DIR, P.slice(4));
-    if (P.startsWith("/kassa") || P.startsWith("/kuryer")) return serveFile(req, res, PUB, P);
+    if (P === "/kuryer/config.js") { res.writeHead(200, { "content-type": "text/javascript", "cache-control": "no-store" }); return res.end(`window.PURI_API=location.origin;`); }
+    if (P === "/kuryer") { res.writeHead(302, { location: "/kuryer/" }); return res.end(); }
+    if (P.startsWith("/kuryer/")) return serveFile(req, res, COURIER_DIR, P.slice(7));
+    if (P.startsWith("/kassa")) return serveFile(req, res, PUB, P);
+    if (P.startsWith("/api/c/")) return courierApi(req, res, P, M, u);
     if (P === "/api/health") return send(res, 200, { ok: true, click: !!CFG.click.secret, payme: !!CFG.payme.key });
 
     // mijoz
@@ -326,14 +457,21 @@ const server = http.createServer(async (req, res) => {
     // kassa (xodimlar)
     if (P.startsWith("/api/staff/")) {
       if (!isStaff(req)) return send(res, 401, { error: "Kalit noto'g'ri" });
+      if (P.startsWith("/api/staff/couriers")) { const r = await staffCouriers(req, res, P, M); if (r !== null) return; }
       if (P === "/api/staff/orders" && M === "GET") {
         const since = Date.now() - 24 * 3600 * 1000;
         const rows = db.prepare("SELECT * FROM orders WHERE created>? OR status NOT IN ('delivered','done','cancelled') ORDER BY id DESC LIMIT 300").all(since);
-        return send(res, 200, { ver, orders: rows.map(r => { const o = rowToOrder(r); return { ...publicOrder(o), phone: o.phone, name: o.name, comment: o.comment, courier_tok: o.courier_tok }; }) });
+        return send(res, 200, { ver, orders: rows.map(r => { const o = rowToOrder(r); return { ...publicOrder(o), phone: o.phone, name: o.name, comment: o.comment, courier_tok: o.courier_tok, courier_id: o.courier_id }; }) });
       }
       if ((m = P.match(/^\/api\/staff\/orders\/(\d+)$/)) && M === "POST") {
         const o = getOrder(m[1]); if (!o) return send(res, 404, { error: "Topilmadi" });
         const b = parseBody(await body(req), "json");
+        if (b.courier_id !== undefined) {
+          const c = +b.courier_id ? db.prepare("SELECT * FROM couriers WHERE id=? AND active=1").get(+b.courier_id) : null;
+          if (+b.courier_id && !c) return send(res, 400, { error: "Kuryer topilmadi" });
+          db.prepare("UPDATE orders SET courier_id=?,courier_name=?,courier_phone=? WHERE id=?").run(c ? c.id : null, c ? c.name : null, c ? "+" + c.phone : null, o.id);
+          Object.assign(o, getOrder(o.id)); bump();
+        }
         if (b.courier_name !== undefined) { o.courier_name = String(b.courier_name).slice(0, 60); o.courier_phone = String(b.courier_phone || "").slice(0, 20); o.courier_tok = o.courier_tok || tok(); saveOrder(o); }
         if (b.status) {
           if (b.status !== "cancelled" && !FLOW[o.mode].includes(b.status)) return send(res, 400, { error: "Holat noto'g'ri" });

@@ -6,7 +6,8 @@ Bitta server quyidagilarni beradi:
 |---|---|---|
 | `/app/` | Mijoz | Ilova: menyu, savat, Click/Payme/naqd, buyurtma holati, kuryer xaritada |
 | `/kassa/` | Kassir / oşxona | Yañi buyurtmalar (ovozli signal), holatni õzgartiriş, kuryer biriktiriş |
-| `/kuryer/?t=...` | Kuryer | Manzil, mijoz telefoni, Yandex yõl, "Oldim / Yõlga çiqdim / Yetkazdim", GPS yuboriş |
+| `/kuryer/` | Kuryer | Kuryer ilovasi: telefon + PIN bilan kiriş, «Işdaman», yañi buyurtmalarni qabul qiliş, xarita, «Buyurtmani oldim / Yetkazdim», GPS, bugungi hisob |
+| `/kuryer/?t=...` | Kuryer | Eski bitta buyurtma havolasi (hali işlaydi) |
 | `/pay/click/prepare`, `/pay/click/complete` | Click | Tõlovni tekşiriş va tasdiqlaş |
 | `/pay/payme` | Payme | Merchant API (JSON-RPC) |
 
@@ -18,6 +19,16 @@ Bitta server quyidagilarni beradi:
 4. Kassir kuryerni biriktiradi va havolani kuryerga yuboradi (Telegram orqali).
 5. Kuryer havolani oçadi va "Buyurtmani oldim" tugmasini bosadi. Şundan keyin telefon har ~8 soniyada joylaşuvni yuboradi. Mijoz kuryerni xaritada kõradi. Yetib boriş vaqti kuryer bilan mijoz orasidagi masofadan hisoblanadi.
 6. "Yetkazdim" bosilganda mijozda "Yetkazildi" çiqadi. Naqd tõlovda kassir "Pul olindi" tugmasini bosadi.
+
+## Kuryer ilovasi
+
+1. Kassa panelida **🛵 Kuryerlar** tugmasini bosiñ va kuryerni qõşiñ: ismi, telefoni, 4–6 xonali PIN.
+2. Kuryer telefonida `https://puri.uz/kuryer/` ni oçadi, raqami va PIN bilan kiradi va brauzer menyusidan «Boş ekranga qõşiş» ni tanlaydi. Şundan keyin u oddiy ilova kabi oçiladi.
+3. Kuryer «Işdaman» tugmasini yoqadi. Oşxona qabul qilgan, hali kuryeri yõq yetkaziş buyurtmalari unga kõrinadi va yañisi kelganda ovoz çiqadi. Birinçi bõlib «Qabul qilaman» ni bosgan kuryer buyurtmani oladi. Kassir ham kuryerni õzi tanlab biriktirişi mumkin.
+4. Kuryer filialda «Buyurtmani oldim» ni, mijozga topşirgaç «Yetkazdim» ni bosadi. Mijoz ilovasida holat va kuryer xaritada darhol yañilanadi.
+5. Naqd buyurtmada pul «kuryerda» deb belgilanadi. Smena oxirida kassir «Kuryerlar» oynasida **Naqd qabul qiliş** ni bosadi.
+
+GPS faqat ilova oçiq turganda işlaydi (veb-ilova çeklovi). Yetkaziş paytida ekran õçmasligi uçun ilova ekranni yoqiq uşlab turadi.
 
 ## Õrnatiş (Toşkentdagi VPS, Ubuntu)
 

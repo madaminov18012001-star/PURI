@@ -31,13 +31,20 @@ header b{font-size:17px}header .sp{flex:1}
 #login input{border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
 .empty{color:var(--mut);font-size:13px;padding:10px}
 a{color:inherit}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;justify-content:flex-end}
+.modal .in{background:#fff;width:min(440px,100%);height:100%;overflow:auto;padding:18px;display:grid;gap:12px;align-content:start}
+.cr{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}.cr.off{opacity:.55}
+.on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.on-dot.on{background:#1aa34a}
+.cour select{border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;width:100%;background:#fff}
+.form{display:grid;gap:6px;background:var(--soft);border-radius:12px;padding:10px}.form input{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
 </style></head><body>
 <div id="login" hidden><div class="logo">P</div><b style="font-size:18px">Kassa paneliga kiriş</b><span class="t">Xodim kalitini kiritiñ (serverdagi STAFF_KEY).</span><input id="key" type="password" placeholder="Kalit"><button class="go" id="enter">Kiriş</button><span id="err" class="t" style="color:#b00"></span></div>
 <div id="main" hidden>
 <header><div class="logo">P</div><b>PURI · Kassa</b><span class="pill live" id="conn">● Jonli</span><span class="sp"></span>
 <div class="tabs"><button data-f="all" class="on">Barçasi</button><button data-f="del">Yetkaziş</button><button data-f="pick">Olib ketiş</button></div>
-<button class="ghost" id="snd">🔔 Ovoz: yoq</button><button class="ghost" id="out">Çiqiş</button></header>
+<button class="ghost" id="crs">🛵 Kuryerlar</button><button class="ghost" id="snd">🔔 Ovoz: yoq</button><button class="ghost" id="out">Çiqiş</button></header>
 <div class="board" id="board"></div></div>
+<div class="modal" id="cmod" hidden><div class="in" id="cbody"></div></div>
 <script>
 const COLS=[["new","Yañi"],["accepted","Qabul qilindi"],["cooking","Tayyorlanmoqda"],["ready","Tayyor"],["go","Yõlda / berildi"]];
 const NEXT={new:["accepted","Qabul qiliş"],accepted:["cooking","Tayyorlaşni boşlaş"],cooking:["ready","Tayyor"],ready:{del:["picked","Kuryerga berildi"],pick:["done","Mijozga berildi"]},picked:["delivered","Yetkazildi"],onway:["delivered","Yetkazildi"]};
@@ -56,7 +63,7 @@ function colOf(o){if(o.status==="cancelled")return null;if(["picked","onway","de
 function card(o){
   const nx=NEXT[o.status],n=nx&&(Array.isArray(nx)?nx:nx[o.mode]);
   const fresh=o.status==="new"&&!seen.has(o.id);
-  const payTag=o.pay==="cash"?`<span class="tag ${o.pay_status==="paid"?"paid":""}">Naqd${o.pay_status==="paid"?" · olindi":""}</span>`:`<span class="tag ${o.pay_status==="paid"?"paid":"pending"}">${PAY[o.pay]} · ${o.pay_status==="paid"?"tõlandi":"tõlov kutilmoqda"}</span>`;
+  const payTag=o.pay==="cash"?`<span class="tag ${o.pay_status==="paid"?"paid":o.pay_status==="courier"?"pending":""}">Naqd${o.pay_status==="paid"?" · olindi":o.pay_status==="courier"?" · kuryerda":""}</span>`:`<span class="tag ${o.pay_status==="paid"?"paid":"pending"}">${PAY[o.pay]} · ${o.pay_status==="paid"?"tõlandi":"tõlov kutilmoqda"}</span>`;
   const st={picked:"Kuryerda",onway:"Yõlda",delivered:"Yetkazildi",done:"Berildi"}[o.status];
   return `<div class="card ${fresh?"new":""}" data-id="${o.id}">
   <div class="row"><span class="no">№ ${o.id}</span><span class="t">${hm(o.created)}</span></div>
@@ -72,9 +79,14 @@ function card(o){
   ${n?`<button class="go" data-st="${n[0]}" data-id="${o.id}">${n[1]} →</button>`:""}
   ${!["delivered","done","cancelled"].includes(o.status)?`<button class="cancel" data-st="cancelled" data-id="${o.id}">Bekor qiliş</button>`:""}
   </div>`}
+let COUR=[];
 function courierBox(o){
+  if(o.courier&&o.courier_id){const c=COUR.find(x=>x.id===o.courier_id);
+    return `<div class="cour"><b style="font-size:13px">🛵 ${esc(o.courier.name)} ${o.courier.phone?`· <a href="tel:${esc(o.courier.phone)}">${esc(o.courier.phone)}</a>`:""}</b><span class="t"><span class="on-dot ${c&&c.online?"on":""}"></span>Kuryer ilovasida${o.courier.at?` · joylaşuv ${hm(o.courier.at)}`:""}</span>${["accepted","cooking","ready"].includes(o.status)?`<button class="ghost" data-unas="${o.id}">Boşqa kuryerga berish</button>`:""}</div>`}
   if(o.courier){const link=o.courier_tok?`${location.origin}/kuryer/?t=${o.courier_tok}`:"";
     return `<div class="cour"><b style="font-size:13px">🛵 ${esc(o.courier.name)} ${o.courier.phone?`· <a href="tel:${esc(o.courier.phone)}">${esc(o.courier.phone)}</a>`:""}</b>${o.courier.at?`<span class="t">Joylaşuv: ${hm(o.courier.at)} da yañilandi</span>`:`<span class="t">Kuryer havolani hali oçmadi</span>`}<span class="link">${link}</span><button class="ghost" data-copy="${link}">Havolani nusxalaş</button></div>`}
+  const act=COUR.filter(c=>c.active);
+  if(act.length)return `<div class="cour"><b style="font-size:13px">Kuryer biriktiriş</b><span class="t">Biriktirilmasa, işdagi kuryerlar ilovada õzi qabul qila oladi.</span><select id="cs${o.id}"><option value="">Kuryerni tanlañ</option>${act.map(c=>`<option value="${c.id}">${c.online?"🟢":"⚪"} ${esc(c.name)}${c.busy?` · ${c.busy} ta buyurtmada`:""}</option>`).join("")}</select><button class="ghost" data-asg="${o.id}">Biriktiriş</button></div>`;
   return `<div class="cour"><b style="font-size:13px">Kuryer biriktiriş</b><input placeholder="Ismi" id="cn${o.id}"><input placeholder="Telefoni" id="cp${o.id}"><button class="ghost" data-cour="${o.id}">Biriktiriş va havola oliş</button></div>`}
 function draw(){
   const list=orders.filter(o=>filt==="all"||o.mode===filt);
@@ -82,16 +94,35 @@ function draw(){
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.st){if(d.st==="cancelled"&&!confirm("Buyurtma №"+d.id+" bekor qilinsinmi?"))return;seen.add(+d.id);localStorage.setItem("puri_seen",JSON.stringify([...seen].slice(-500)));await api("/api/staff/orders/"+d.id,{method:"POST",body:JSON.stringify({status:d.st})});load()}
   if(d.cour){const n=$("#cn"+d.cour).value.trim();if(!n){$("#cn"+d.cour).focus();return}await api("/api/staff/orders/"+d.cour,{method:"POST",body:JSON.stringify({courier_name:n,courier_phone:$("#cp"+d.cour).value.trim()})});load()}
+  if(d.asg){const v=$("#cs"+d.asg).value;if(!v)return;await api("/api/staff/orders/"+d.asg,{method:"POST",body:JSON.stringify({courier_id:+v})});load()}
+  if(d.unas){await api("/api/staff/orders/"+d.unas,{method:"POST",body:JSON.stringify({courier_id:0})});load()}
   if(d.copy){navigator.clipboard?.writeText(d.copy);b.textContent="Nusxalandi ✓"}
   if(d.cash){await api("/api/staff/orders/"+d.cash,{method:"POST",body:JSON.stringify({pay_status:"paid"})});load()}
 });
-async function load(){const r=await api("/api/staff/orders");const newOnes=r.orders.filter(o=>o.status==="new"&&!orders.some(x=>x.id===o.id));
+async function load(){const [r,cr]=await Promise.all([api("/api/staff/orders"),api("/api/staff/couriers").catch(()=>({couriers:[]}))]);COUR=cr.couriers||[];if(!$("#cmod").hidden)drawCouriers();const newOnes=r.orders.filter(o=>o.status==="new"&&!orders.some(x=>x.id===o.id));
   if(!first&&newOnes.length&&sound)beep();first=false;orders=r.orders;ver=r.ver;
   // inputlarga yozilayotgan matnni saqlab qolish
   const keep={};document.querySelectorAll(".cour input").forEach(i=>keep[i.id]=i.value);const a=document.activeElement?.id;draw();
   for(const k in keep){const el=document.getElementById(k);if(el)el.value=keep[k]}if(a&&document.getElementById(a))document.getElementById(a).focus()}
 async function loop(){while(KEY){try{const r=await fetch(`/api/staff-stream?key=${encodeURIComponent(KEY)}&v=${ver}`).then(r=>r.json());$("#conn").textContent="● Jonli";$("#conn").className="pill live";if(r.ver!==ver)await load()}catch{$("#conn").textContent="○ Aloqa yõq";$("#conn").className="pill";await new Promise(r=>setTimeout(r,3000))}}}
 setInterval(()=>KEY&&load().catch(()=>{}),30000);// vaqtlarni yangilab turish
+$("#crs").onclick=()=>{$("#cmod").hidden=false;drawCouriers()};
+$("#cmod").onclick=async e=>{if(e.target.id==="cmod"){$("#cmod").hidden=true;return}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  try{
+  if(d.close)$("#cmod").hidden=true;
+  if(d.add){const r=await api("/api/staff/couriers",{method:"POST",body:JSON.stringify({name:$("#nc_n").value,phone:$("#nc_p").value,pin:$("#nc_pin").value})});if(r.error)return alert(r.error);await load();drawCouriers()}
+  if(d.pin){const p=prompt("Yañi PIN (4–6 raqam):");if(!p)return;const r=await api("/api/staff/couriers/"+d.pin,{method:"POST",body:JSON.stringify({pin:p})});if(r.error)return alert(r.error);alert("PIN õzgardi. Kuryer qaytadan kirişi kerak.")}
+  if(d.tog){const c=COUR.find(x=>x.id===+d.tog);if(c.active&&!confirm(c.name+" õçirilsinmi? U ilovaga kira olmaydi."))return;await api("/api/staff/couriers/"+d.tog,{method:"POST",body:JSON.stringify({active:!c.active})});await load()}
+  if(d.cashr){const c=COUR.find(x=>x.id===+d.cashr);if(!confirm(c.name+" dan "+fmt(c.cashOnHand)+" naqd olindimi?"))return;await api("/api/staff/couriers/"+d.cashr,{method:"POST",body:JSON.stringify({cash_received:1})});await load()}
+  }catch(e){}};
+function drawCouriers(){const link=location.origin+"/kuryer/",keep={};["nc_n","nc_p","nc_pin"].forEach(k=>{const e=document.getElementById(k);if(e)keep[k]=e.value});
+  $("#cbody").innerHTML=`<div class="row"><b style="font-size:18px">🛵 Kuryerlar</b><button class="ghost" data-close="1">Yopiş ✕</button></div>
+  <div class="t">Kuryer ilovasi: <b>${link}</b><br>Kuryer telefon raqami va PIN bilan kiradi, keyin ilovani boş ekranga õrnatadi.</div>
+  <div class="form"><b>Yañi kuryer qõşiş</b><input id="nc_n" placeholder="Ismi"><input id="nc_p" placeholder="Telefon: 90 123 45 67" inputmode="tel"><input id="nc_pin" placeholder="PIN (4–6 raqam)" inputmode="numeric" maxlength="6"><button class="go" data-add="1">Qõşiş</button></div>
+  ${COUR.map(c=>`<div class="cr ${c.active?"":"off"}"><div class="row"><b><span class="on-dot ${c.online?"on":""}"></span>${esc(c.name)}</b><span class="t">+${esc(c.phone)}</span></div>
+   <div class="t">${c.active?(c.online?"Işda":"Dam olyapti"):"Õçirilgan"} · bugun ${c.today} ta yetkazdi${c.busy?` · hozir ${c.busy} ta buyurtmada`:""}${c.at?` · joylaşuv ${hm(c.at)}`:""}</div>
+   ${c.cashOnHand?`<button class="go" data-cashr="${c.id}">Naqd qabul qiliş: ${fmt(c.cashOnHand)}</button>`:""}
+   <div class="row" style="justify-content:flex-start;gap:6px"><button class="ghost" data-pin="${c.id}">PIN almaştiriş</button><button class="ghost" data-tog="${c.id}">${c.active?"Õçiriş":"Yoqiş"}</button></div></div>`).join("")||`<div class="empty">Hali kuryer qõşilmagan</div>`}`;for(const k in keep)document.getElementById(k).value=keep[k]}
 async function start(){$("#login").hidden=true;$("#main").hidden=false;await load();loop()}
 KEY?start().catch(logout):logout();
 </script></body></html>
