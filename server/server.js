@@ -26,6 +26,7 @@ const CFG = {
   prepMin: +(E.PREP_MIN || 20),
   speedKmh: +(E.COURIER_SPEED_KMH || 25),
   defaultDelMin: +(E.DEFAULT_DELIVERY_MIN || 25),
+  cashbackPct: +(E.CASHBACK_PCT ?? 5), // mijozga qaytadigan keshbek foizi
   click: { serviceId: E.CLICK_SERVICE_ID || "", merchantId: E.CLICK_MERCHANT_ID || "", secret: E.CLICK_SECRET_KEY || "" },
   payme: { merchantId: E.PAYME_MERCHANT_ID || "", key: E.PAYME_KEY || "", test: E.PAYME_TEST === "1" },
   telegram: { token: E.BOT_TOKEN || "", chat: E.ORDERS_CHAT_ID || "" },
@@ -102,7 +103,7 @@ function publicOrder(o) {
   const est = estimate(o), br = BRANCHES[o.branch] || BRANCHES.yun;
   return {
     id: o.id, no: o.id, status: o.status, flow: FLOW[o.mode], mode: o.mode, created: o.created, items: o.items, sum: o.sum,
-    pay: o.pay, pay_status: o.pay_status, times: o.times, est, gems: o.gems,
+    pay: o.pay, pay_status: o.pay_status, times: o.times, est, gems: o.gems, cashback: o.gems,
     branch: { id: o.branch, name: br.name, phone: br.phone, lat: br.lat, lng: br.lng },
     dest: o.lat ? { lat: o.lat, lng: o.lng } : null, address: o.address,
     courier: o.courier_name ? { name: o.courier_name, phone: o.courier_phone, lat: o.c_lat, lng: o.c_lng, at: o.c_at } : null,
@@ -168,7 +169,7 @@ function createOrder(b) {
   const r = db.prepare(`INSERT INTO orders(tok,created,phone,name,lang,mode,branch,address,lat,lng,comment,items,sum,pay,pay_status,status,times,gems)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(tok(), now, phone, String(b.name || "").slice(0, 60), b.lang === "ru" ? "ru" : "uz",
     mode, branch, address, lat, lng, String(b.comment || "").slice(0, 300), JSON.stringify(items), sum, pay,
-    pay === "cash" ? "cash" : "pending", "new", JSON.stringify({ new: now }), +b.gems || 0);
+    pay === "cash" ? "cash" : "pending", "new", JSON.stringify({ new: now }), Math.round(sum * CFG.cashbackPct / 100));
   bump();
   return getOrder(r.lastInsertRowid);
 }
