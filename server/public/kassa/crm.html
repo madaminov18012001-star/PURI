@@ -1,0 +1,141 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PURI · Mijozlar va hisobot</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--y:#FFD60A;--line:#e7e7ea;--mut:#6e6e73;--soft:#f5f5f7;--up:#167c3a;--down:#8a6100}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Manrope,system-ui,sans-serif;background:var(--soft);color:#111;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--y);display:grid;place-items:center;font:800 20px Georgia,serif}
+header b{font-size:17px}.sp{flex:1}
+.tabs{display:flex;gap:6px}.tabs button{padding:8px 14px;background:#fff;border:1px solid var(--line);font-weight:700}.tabs button.on{background:#111;color:#fff;border-color:#111}
+.ghost{background:var(--soft);padding:8px 12px;font-weight:700;color:#111;text-decoration:none;border-radius:10px;display:inline-block}
+.go{background:var(--y);color:#111;font-weight:800;padding:8px 14px}
+main{padding:16px 18px;max-width:1280px;margin:0 auto;display:grid;gap:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{margin:0 0 12px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px}
+.kpi .l{color:var(--mut);font-size:12px;font-weight:700}.kpi .v{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.kpi.main{background:#111;color:#fff;border-color:#111}.kpi.main .l{color:#bbb}
+.d{font-size:12px;font-weight:800}.d.up{color:var(--up)}.d.dn{color:var(--down)}.kpi.main .d.up{color:#7be29b}.kpi.main .d.dn{color:var(--y)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#fffbe0}
+.bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:#111}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:6px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.chart .c i{display:block;width:100%;background:#111;border-radius:4px 4px 0 0;min-height:2px}.chart .c.best i{background:var(--y);box-shadow:inset 0 0 0 1px #111}
+.chart .c span{font-size:10px;color:var(--mut)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.tools input{min-width:240px}
+.chip{padding:6px 11px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12px}.chip.on{background:#111;color:#fff;border-color:#111}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}.tag.y{background:var(--y)}.tag.b{background:#111;color:#fff}
+.t{color:var(--mut);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;justify-content:flex-end}
+.modal .in{background:#fff;width:min(520px,100%);height:100%;overflow:auto;padding:18px;display:grid;gap:12px;align-content:start}
+.ord{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini div{background:var(--soft);border-radius:12px;padding:10px}.mini b{display:block;font-size:16px}
+#login{max-width:340px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:12px}
+#login input{border:1px solid var(--line);border-radius:10px;padding:11px}
+.empty{color:var(--mut);padding:14px;text-align:center}
+.scroll{max-height:560px;overflow:auto}
+@media print{header .tabs,header .ghost,header .go,.tools .go,.noprint{display:none!important}body{background:#fff}.box,.kpi{break-inside:avoid}}
+</style></head><body>
+<div id="login" hidden><div class="logo">P</div><b style="font-size:18px">Mijozlar va hisobot</b><span class="t">Xodim kalitini kiritiñ (kassa paneli bilan bir xil).</span><input id="key" type="password" placeholder="Kalit"><button class="go" id="enter">Kiriş</button><span id="err" class="t"></span></div>
+<div id="app" hidden>
+<header><div class="logo">P</div><b>PURI · <span id="ttl">Mijozlar bazasi</span></b><span class="sp"></span>
+<div class="tabs"><button data-tab="cust" class="on">👥 Mijozlar</button><button data-tab="rep">📊 Oylik hisobot</button></div>
+<a class="ghost" href="/kassa/">← Kassa</a></header>
+<main id="cust"></main><main id="rep" hidden></main></div>
+<div class="modal" id="mod" hidden><div class="in" id="mbody"></div></div>
+<script>
+let KEY=localStorage.getItem("puri_staff")||"",CUS=[],seg="all",q="",sort="spent",REP=null,month="";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=n=>Math.round(n||0).toLocaleString("ru-RU").replace(/[\s,]/g," "),fmt=n=>num(n)+" sõm";
+const mln=n=>n>=1e6?(n/1e6).toFixed(n>=1e8?0:1).replace(".",",")+" mln sõm":fmt(n);
+const dt=ms=>{if(!ms)return"—";const d=new Date(ms);return d.toLocaleDateString("ru-RU")+" "+d.toTimeString().slice(0,5)},dd=ms=>ms?new Date(ms).toLocaleDateString("ru-RU"):"—";
+const MON=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],mname=m=>MON[+m.slice(5)-1]+" "+m.slice(0,4);
+const ST={new:"Yañi",accepted:"Qabul qilindi",cooking:"Tayyorlanmoqda",ready:"Tayyor",picked:"Kuryerda",onway:"Yõlda",delivered:"Yetkazildi",done:"Berildi",cancelled:"Bekor qilindi"};
+async function api(p){const r=await fetch(p,{headers:{"x-staff-key":KEY}});if(r.status===401){logout();throw new Error("401")}return r.json()}
+async function download(p){const r=await fetch(p,{headers:{"x-staff-key":KEY}});const b=await r.blob(),n=(r.headers.get("content-disposition")||"").match(/filename="(.+)"/)?.[1]||"puri.csv";const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function logout(){localStorage.removeItem("puri_staff");KEY="";$("#app").hidden=true;$("#login").hidden=false}
+$("#enter").onclick=async()=>{KEY=$("#key").value.trim();try{await api("/api/staff/customers");localStorage.setItem("puri_staff",KEY);start()}catch{$("#err").textContent="Kalit notõğri"}};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function show(t){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));$("#cust").hidden=t!=="cust";$("#rep").hidden=t!=="rep";$("#ttl").textContent=t==="cust"?"Mijozlar bazasi":"Oylik hisobot";history.replaceState(null,"","#"+t);if(t==="rep"&&!REP)loadRep()}
+
+// ---------- mijozlar ----------
+const SEG=[["all","Barçasi"],["new","Yañi (1 buyurtma)"],["ret","Qaytgan (2+)"],["sleep","30 kundan beri kelmagan"],["cb","Keşbeki bor"]];
+function segOk(c){return seg==="all"||(seg==="new"&&c.orders===1)||(seg==="ret"&&c.orders>=2)||(seg==="sleep"&&c.days!==null&&c.days>=30)||(seg==="cb"&&c.cashback>0)}
+function drawCust(){
+  const s=q.toLowerCase().replace(/\s/g,"");
+  const list=CUS.filter(c=>c.orders||c.cancelled).filter(segOk).filter(c=>!s||c.key.includes(s.replace(/\D/g,"")||"§")||c.name.toLowerCase().replace(/\s/g,"").includes(s))
+    .sort((a,b)=>sort==="last"?(b.last-a.last):sort==="orders"?(b.orders-a.orders||b.spent-a.spent):sort==="cb"?(b.cashback-a.cashback):(b.spent-a.spent));
+  const act=CUS.filter(c=>c.orders),tot=act.reduce((s,c)=>s+c.spent,0),ret=act.filter(c=>c.orders>=2).length;
+  $("#cust").innerHTML=`<div class="kpis">
+   <div class="kpi main"><span class="l">Jami mijozlar</span><span class="v">${num(act.length)}</span><span class="t" style="color:#bbb">kamida 1 ta yakunlangan buyurtma</span></div>
+   <div class="kpi"><span class="l">Qaytgan mijozlar</span><span class="v">${num(ret)}</span><span class="t">${act.length?Math.round(ret/act.length*100):0}% qayta buyurtma bergan</span></div>
+   <div class="kpi"><span class="l">Bir mijozdan õrtaça tuşum</span><span class="v">${fmt(act.length?tot/act.length:0)}</span></div>
+   <div class="kpi"><span class="l">30 kundan beri kelmagan</span><span class="v">${num(act.filter(c=>c.days>=30).length)}</span></div>
+   <div class="kpi"><span class="l">Mijozlardagi keşbek</span><span class="v">${fmt(act.reduce((s,c)=>s+c.cashback,0))}</span></div></div>
+  <div class="box"><div class="tools" style="margin-bottom:12px"><input id="q" placeholder="🔍 Telefon yoki ism" value="${esc(q)}">
+   <select id="sort"><option value="spent">Kõp tõlagan</option><option value="orders">Kõp buyurtma</option><option value="last">Yaqinda kelgan</option><option value="cb">Keşbeki kõp</option></select>
+   <span class="sp" style="flex:1"></span><button class="go" id="csv">⬇ Excel (CSV)</button></div>
+   <div class="tools" style="margin-bottom:10px">${SEG.map(([k,t])=>`<button class="chip ${seg===k?"on":""}" data-seg="${k}">${t} · ${CUS.filter(c=>c.orders||c.cancelled).filter(c=>{const o=seg;seg=k;const r=segOk(c);seg=o;return r}).length}</button>`).join("")}</div>
+   <div class="scroll"><table><thead><tr><th>Mijoz</th><th class="n">Buyurtma</th><th class="n">Jami tõlagan</th><th class="n">Õrtaça çek</th><th>Oxirgi buyurtma</th><th>Sevimli taom</th><th>Filial</th><th class="n">Keşbek</th></tr></thead>
+   <tbody>${list.map(c=>`<tr class="click" data-c="${c.key}"><td><b>${esc(c.phone)}</b>${c.name?`<div class="t">${esc(c.name)}</div>`:""}</td><td class="n">${c.orders}${c.orders>=2?` <span class="tag b">qaytgan</span>`:c.orders===1?` <span class="tag">yañi</span>`:""}</td><td class="n"><b>${fmt(c.spent)}</b></td><td class="n">${fmt(c.avg)}</td><td>${dd(c.last)}${c.days!==null?`<div class="t">${c.days===0?"bugun":c.days+" kun oldin"}</div>`:""}</td><td>${esc(c.fav)}</td><td>${esc(c.branch.replace(" savdo markazi",""))}<div class="t">${esc(c.mode)}</div></td><td class="n">${c.cashback?fmt(c.cashback):"—"}</td></tr>`).join("")||`<tr><td colspan="8" class="empty">Mijoz topilmadi</td></tr>`}</tbody></table></div>
+   <div class="t" style="margin-top:8px">${list.length} ta mijoz kõrsatildi. Satrni bosiñ: buyurtmalar tarixi oçiladi.</div></div>`;
+  $("#sort").value=sort;
+  const qi=$("#q");qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;drawCust();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
+  $("#sort").onchange=e=>{sort=e.target.value;drawCust()};$("#csv").onclick=()=>download("/api/staff/customers.csv")}
+$("#cust").addEventListener("click",async e=>{const s=e.target.closest("[data-seg]");if(s){seg=s.dataset.seg;drawCust();return}
+  const r=e.target.closest("[data-c]");if(!r)return;const c=await api("/api/staff/customers/"+r.dataset.c);openCust(c)});
+function openCust(c){$("#mod").hidden=false;$("#mbody").innerHTML=`<div class="row"><b style="font-size:18px">${esc(c.phone)}</b><button class="ghost" data-x="1">Yopiş ✕</button></div>
+  ${c.name?`<div><b>${esc(c.name)}</b></div>`:""}<div class="t">📞 <a href="tel:+${c.key}">Qõñğiroq qiliş</a>${c.address?` · 📍 ${esc(c.address)}`:""}</div>
+  <div class="mini"><div><span class="t">Buyurtma</span><b>${c.orders}</b></div><div><span class="t">Jami tõlagan</span><b>${fmt(c.spent)}</b></div><div><span class="t">Keşbek balansi</span><b>${fmt(c.cashback)}</b></div>
+  <div><span class="t">Õrtaça çek</span><b>${fmt(c.avg)}</b></div><div><span class="t">Birinçi</span><b>${dd(c.first)}</b></div><div><span class="t">Oxirgi</span><b>${dd(c.last)}</b></div></div>
+  <div class="t">Sevimli taom: <b style="color:#111">${esc(c.fav||"—")}</b> · ${esc(c.branch)} · ${esc(c.mode)}${c.cancelled?` · ${c.cancelled} ta bekor qilingan`:""}</div>
+  <b>Buyurtmalar tarixi</b>${c.list.map(o=>`<div class="ord"><div class="row"><b>№ ${o.id}</b><span class="tag ${o.status==="cancelled"?"":["delivered","done"].includes(o.status)?"y":""}">${ST[o.status]||o.status}</span></div>
+   <div class="t">${dt(o.created)} · ${esc(o.branch)} · ${o.mode==="del"?"Yetkaziş":"Olib ketiş"} · ${esc(o.pay)}</div>
+   ${o.items.map(i=>`<div class="row" style="font-size:13px"><span>${esc(i.name)} × ${i.n}</span><span>${fmt(i.price*i.n)}</span></div>`).join("")}
+   <div class="row"><span class="t">Jami${o.cb_used?` (keşbekdan −${num(o.cb_used)})`:""}</span><b>${fmt(o.paid)}</b></div></div>`).join("")}`}
+$("#mod").onclick=e=>{if(e.target.id==="mod"||e.target.closest("[data-x]"))$("#mod").hidden=true};
+
+// ---------- oylik hisobot ----------
+async function loadRep(){REP=await api("/api/staff/report"+(month?"?month="+month:""));month=REP.month;drawRep()}
+function delta(a,b,inv){if(!b)return`<span class="t">õtgan oy: —</span>`;const p=Math.round((a-b)/b*100);return`<span class="d ${p>=0?"up":"dn"}">${p>=0?"▲":"▼"} ${Math.abs(p)}%</span> <span class="t">${REP.partial?"õtgan oyniñ şu kunlariga":"õtgan oyga"} nisbatan</span>`}
+function bars(list,val,label,key){const mx=Math.max(1,...list.map(val)),best=list.reduce((b,x)=>val(x)>val(b)?x:b,list[0]);return`<div class="chart">${list.map(x=>`<div class="c ${x===best&&val(x)?"best":""}" title="${esc(label(x))}: ${val(x)>=1000?fmt(val(x)):val(x)}"><i style="height:${val(x)/mx*100}%"></i><span>${esc(key(x))}</span></div>`).join("")}</div>`}
+function share(list,head,val,f){const tot=list.reduce((s,x)=>s+val(x),0)||1;return`<table><thead><tr>${head}</tr></thead><tbody>${list.map(x=>`<tr>${f(x)}<td style="width:28%"><div class="bar"><i style="width:${val(x)/tot*100}%"></i></div><span class="t">${Math.round(val(x)/tot*100)}%</span></td></tr>`).join("")||`<tr><td class="empty" colspan="5">Ma'lumot yõq</td></tr>`}</tbody></table>`}
+function drawRep(){const r=REP,c=r.cur,b=r.before,ms=[...new Set([r.month,...r.months])].sort().reverse();
+  $("#rep").innerHTML=`<div class="tools"><select id="mon">${ms.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")}</select>
+   <span class="t">Faqat yakunlangan buyurtmalar (yetkazilgan yoki mijozga berilgan). Tuşum = mijoz pul bilan tõlagan summa.</span><span style="flex:1"></span>
+   <button class="ghost" id="pr">🖨 Çop etiş / PDF</button><button class="go" id="rcsv">⬇ Excel (CSV)</button></div>
+  <div class="kpis">
+   <div class="kpi main"><span class="l">Tuşum · ${mname(r.month)}</span><span class="v">${mln(c.revenue)}</span>${delta(c.revenue,b.revenue)}</div>
+   <div class="kpi"><span class="l">Buyurtmalar</span><span class="v">${num(c.orders)}</span>${delta(c.orders,b.orders)}</div>
+   <div class="kpi"><span class="l">Õrtaça çek</span><span class="v">${fmt(c.avg)}</span>${delta(c.avg,b.avg)}</div>
+   <div class="kpi"><span class="l">Mijozlar</span><span class="v">${num(c.customers)}</span><span class="t">yañi ${num(c.newCustomers)} · qaytgan ${num(c.returning)}</span></div>
+   <div class="kpi"><span class="l">Bekor qilingan</span><span class="v">${num(c.cancelled)}</span><span class="t">${c.orders+c.cancelled?Math.round(c.cancelled/(c.orders+c.cancelled)*100):0}% buyurtmalardan</span></div>
+   <div class="kpi"><span class="l">Keşbek (${r.cashbackPct}%)</span><span class="v">${fmt(c.cbIssued)}</span><span class="t">berildi · ${fmt(c.cbUsed)} işlatildi</span></div></div>
+  <div class="box"><h3>Kunlik tuşum</h3>${bars(c.byDay,x=>x.revenue,x=>x.day+"-kun",x=>x.day)}</div>
+  <div class="grid2">
+   <div class="box"><h3>Hafta kunlari</h3>${bars(c.byWeekday,x=>x.revenue,x=>x.name,x=>x.name.slice(0,3))}</div>
+   <div class="box"><h3>Soatlar bõyiça buyurtmalar</h3>${bars(c.byHour,x=>x.orders,x=>x.hour+":00",x=>x.hour)}</div></div>
+  <div class="grid2">
+   <div class="box"><h3>Filiallar</h3>${share(c.byBranch,`<th>Filial</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div>
+   <div class="box"><h3>Tõlov usullari</h3>${share(c.byPay,`<th>Tõlov</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}
+    <h3 style="margin-top:16px">Yetkaziş va olib ketiş</h3>${share(c.byMode,`<th>Usul</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div></div>
+  <div class="box"><h3>Taomlar reytingi</h3><div class="scroll" style="max-height:420px">${share(c.dishes,`<th>#</th><th>Taom</th><th class="n">Soni</th><th class="n">Summa</th><th>Uluş</th>`,x=>x.revenue,x=>`<td class="t">${c.dishes.indexOf(x)+1}</td><td>${esc(x.name)}</td><td class="n">${num(x.qty)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div></div>
+  <div class="grid2">
+   <div class="box"><h3>Eñ faol 10 mijoz</h3><table><thead><tr><th>Mijoz</th><th class="n">Buyurtma</th><th class="n">Tuşum</th></tr></thead><tbody>${c.topCustomers.map(x=>`<tr><td><b>${esc(x.phone)}</b>${x.name?`<div class="t">${esc(x.name)}</div>`:""}</td><td class="n">${x.orders}</td><td class="n">${fmt(x.revenue)}</td></tr>`).join("")||`<tr><td class="empty" colspan="3">Ma'lumot yõq</td></tr>`}</tbody></table></div>
+   <div class="box"><h3>Kuryerlar</h3><table><thead><tr><th>Kuryer</th><th class="n">Yetkazgan</th><th class="n">Summa</th></tr></thead><tbody>${c.couriers.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.orders}</td><td class="n">${fmt(x.revenue)}</td></tr>`).join("")||`<tr><td class="empty" colspan="3">Bu oyda yetkaziş yõq</td></tr>`}</tbody></table></div></div>`;
+  $("#mon").value=r.month;$("#mon").onchange=e=>{month=e.target.value;loadRep()};$("#pr").onclick=()=>print();$("#rcsv").onclick=()=>download("/api/staff/report.csv?month="+r.month)}
+
+async function start(){$("#login").hidden=true;$("#app").hidden=false;CUS=(await api("/api/staff/customers")).customers;drawCust();show(location.hash==="#rep"?"rep":"cust")}
+KEY?start().catch(logout):logout();
+</script></body></html>

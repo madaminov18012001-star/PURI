@@ -70,3 +70,10 @@ GitHub Pages'dagi ilova serversiz işlaydi va faqat namoyiş rejimida bõladi (`
 - Kristall: hisob mijoz telefonida saqlanadi. Kurs va sovğalar Timur tomonidan belgilangaç, serverga õtkaziladi.
 - Mijoz kirişi SMS kod bilan tasdiqlanmaydi (keyingi bosqiçda Eskiz SMS).
 - Xarita OpenStreetMap asosida işlaydi. Xohlasangiz, Yandex Maps kalitiga almaştiriş mumkin.
+
+## Mijozlar bazasi va oylik hisobot (CRM)
+Kassa panelidagi «📊 Mijozlar va hisobot» tugmasi yoki `/kassa/crm.html` (kalit kassa bilan bir xil).
+- **Mijozlar**: telefon raqami bo'yicha avtomatik yig'iladi — buyurtmalar soni, jami to'lagan, o'rtacha chek, oxirgi buyurtma, sevimli taom, filial, keshbek balansi. Qidiruv, saralash, segmentlar (yangi / qaytgan / 30 kundan beri kelmagan / keshbeki bor), mijoz tarixi. Excel (CSV) yuklab olish.
+- **Oylik hisobot**: tushum, buyurtmalar, o'rtacha chek, yangi va qaytgan mijozlar, bekor qilinganlar, keshbek; kunlik, hafta kunlari va soatlar grafigi; filial, to'lov usuli, yetkazish/olib ketish ulushi; taomlar reytingi; eng faol 10 mijoz; kuryerlar. O'tgan oy bilan solishtiriladi (joriy oy — o'tgan oyning shu kunlari bilan). Excel (CSV) va chop etish/PDF.
+- Hisobotga faqat yakunlangan (yetkazilgan yoki berilgan) buyurtmalar kiradi; tushum = mijoz pul bilan to'lagan summa (keshbek bilan to'langan qism ayrim ko'rsatiladi).
+- API: `GET /api/staff/customers`, `/api/staff/customers/<telefon>`, `/api/staff/report?month=YYYY-MM`, `/api/staff/customers.csv`, `/api/staff/report.csv?month=YYYY-MM` (sarlavha `x-staff-key`).

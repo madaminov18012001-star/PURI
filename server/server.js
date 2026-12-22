@@ -187,6 +187,8 @@ function createOrder(b) {
   return getOrder(r.lastInsertRowid);
 }
 
+const crmApi = require("./crm")({ db, BRANCHES, CFG }); // mijozlar bazasi va oylik hisobot
+
 // ---------- Click (Shop API: Prepare / Complete) ----------
 const md5 = s => crypto.createHash("md5").update(s).digest("hex");
 function clickHandler(p, action) {
@@ -472,6 +474,7 @@ const server = http.createServer(async (req, res) => {
     // kassa (xodimlar)
     if (P.startsWith("/api/staff/")) {
       if (!isStaff(req)) return send(res, 401, { error: "Kalit noto'g'ri" });
+      if (crmApi(req, res, P, M, u, send)) return;
       if (P.startsWith("/api/staff/couriers")) { const r = await staffCouriers(req, res, P, M); if (r !== null) return; }
       if (P === "/api/staff/orders" && M === "GET") {
         const since = Date.now() - 24 * 3600 * 1000;
