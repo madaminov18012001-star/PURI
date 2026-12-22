@@ -102,7 +102,7 @@ function estimate(o) {
 function publicOrder(o) {
   const est = estimate(o), br = BRANCHES[o.branch] || BRANCHES.yun;
   return {
-    id: o.id, no: o.id, status: o.status, flow: FLOW[o.mode], mode: o.mode, created: o.created, items: o.items, sum: o.sum,
+    id: o.id, no: o.id, status: o.status, flow: FLOW[o.mode], mode: o.mode, created: o.created, items: o.items, sum: o.sum, cb_used: o.cb_used || 0, pay_sum: payable(o),
     pay: o.pay, pay_status: o.pay_status, times: o.times, est, gems: o.gems, cashback: o.gems,
     branch: { id: o.branch, name: br.name, phone: br.phone, lat: br.lat, lng: br.lng },
     dest: o.lat ? { lat: o.lat, lng: o.lng } : null, address: o.address,
@@ -133,10 +133,11 @@ const base = req => CFG.publicUrl || `${req.headers["x-forwarded-proto"] || "htt
 
 function payUrl(o, req) {
   const ret = `${base(req)}/app/?track=${o.id}&tok=${o.tok}`;
+  if (payable(o) === 0) return null;
   if (o.pay === "click" && CFG.click.serviceId)
-    return `https://my.click.uz/services/pay?service_id=${CFG.click.serviceId}&merchant_id=${CFG.click.merchantId}&amount=${o.sum}&transaction_param=${o.id}&return_url=${encodeURIComponent(ret)}`;
+    return `https://my.click.uz/services/pay?service_id=${CFG.click.serviceId}&merchant_id=${CFG.click.merchantId}&amount=${payable(o)}&transaction_param=${o.id}&return_url=${encodeURIComponent(ret)}`;
   if (o.pay === "payme" && CFG.payme.merchantId) {
-    const p = Buffer.from(`m=${CFG.payme.merchantId};ac.order_id=${o.id};a=${o.sum * 100};c=${ret}`).toString("base64");
+    const p = Buffer.from(`m=${CFG.payme.merchantId};ac.order_id=${o.id};a=${payable(o) * 100};c=${ret}`).toString("base64");
     return `${CFG.payme.test ? "https://test.paycom.uz" : "https://checkout.paycom.uz"}/${p}`;
   }
   return null;
@@ -144,11 +145,21 @@ function payUrl(o, req) {
 async function tgNotify(o) {
   if (!CFG.telegram.token || !CFG.telegram.chat) return;
   const lines = o.items.map(i => `• ${i.name} × ${i.n} = ${(i.price * i.n).toLocaleString("ru-RU")}`).join("\n");
-  const text = `🆕 Buyurtma №${o.id} (${o.mode === "del" ? "yetkazish" : "olib ketish"})\n${lines}\nJami: ${o.sum.toLocaleString("ru-RU")} so'm · ${o.pay}\n📞 ${o.phone}\n📍 ${o.address || BRANCHES[o.branch].name}`;
+  const text = `🆕 Buyurtma №${o.id} (${o.mode === "del" ? "yetkazish" : "olib ketish"})\n${lines}\nJami: ${o.sum.toLocaleString("ru-RU")} so'm${o.cb_used ? ` (keshbek −${o.cb_used.toLocaleString("ru-RU")}, to'lash: ${payable(o).toLocaleString("ru-RU")})` : ""} · ${o.pay}\n📞 ${o.phone}\n📍 ${o.address || BRANCHES[o.branch].name}`;
   try { await fetch(`https://api.telegram.org/bot${CFG.telegram.token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: CFG.telegram.chat, text }) }); } catch (e) { console.warn("telegram:", e.message); }
 }
 
 // ---------- buyurtma yaratish ----------
+// ---------- keshbek ----------
+// Balans = yetkazilgan buyurtmalardan tushgan keshbek − bekor qilinmagan buyurtmalarda ishlatilgan keshbek
+function cbBalance(phone) {
+  const r = db.prepare(`SELECT COALESCE(SUM(CASE WHEN status IN ('delivered','done') THEN gems ELSE 0 END),0) AS earned,
+    COALESCE(SUM(CASE WHEN status<>'cancelled' THEN COALESCE(cb_used,0) ELSE 0 END),0) AS used FROM orders WHERE phone=?`).get(phone);
+  return Math.max(0, r.earned - r.used);
+}
+const payable = o => Math.max(0, o.sum - (o.cb_used || 0));
+const cbPhone = p => String(p || "").replace(/[^\d+]/g, "").slice(0, 16);
+
 function createOrder(b) {
   const mode = b.mode === "pick" ? "pick" : "del";
   const items = [];
@@ -165,11 +176,13 @@ function createOrder(b) {
   const branch = BRANCHES[b.branch] ? b.branch : "yun";
   const lat = Number.isFinite(+b.lat) && b.lat !== null && b.lat !== "" ? +b.lat : null, lng = lat == null ? null : +b.lng;
   const sum = items.reduce((s, i) => s + i.price * i.n, 0);
+  const cbUsed = Math.min(Math.max(0, parseInt(b.cb_use) || 0), cbBalance(phone), sum);
+  const toPay = sum - cbUsed;
   const now = Date.now();
-  const r = db.prepare(`INSERT INTO orders(tok,created,phone,name,lang,mode,branch,address,lat,lng,comment,items,sum,pay,pay_status,status,times,gems)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(tok(), now, phone, String(b.name || "").slice(0, 60), b.lang === "ru" ? "ru" : "uz",
+  const r = db.prepare(`INSERT INTO orders(tok,created,phone,name,lang,mode,branch,address,lat,lng,comment,items,sum,pay,pay_status,status,times,gems,cb_used)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(tok(), now, phone, String(b.name || "").slice(0, 60), b.lang === "ru" ? "ru" : "uz",
     mode, branch, address, lat, lng, String(b.comment || "").slice(0, 300), JSON.stringify(items), sum, pay,
-    pay === "cash" ? "cash" : "pending", "new", JSON.stringify({ new: now }), Math.round(sum * CFG.cashbackPct / 100));
+    toPay === 0 ? "paid" : pay === "cash" ? "cash" : "pending", "new", JSON.stringify({ new: now }), Math.round(toPay * CFG.cashbackPct / 100), cbUsed);
   bump();
   return getOrder(r.lastInsertRowid);
 }
@@ -184,11 +197,11 @@ function clickHandler(p, action) {
   if (+p.action !== action) return out(-3, "Action not found");
   const o = getOrder(p.merchant_trans_id);
   if (!o) return out(-5, "Order not found");
-  if (Math.abs(+p.amount - o.sum) > 0.01) return out(-2, "Incorrect parameter amount");
+  if (Math.abs(+p.amount - payable(o)) > 0.01) return out(-2, "Incorrect parameter amount");
   if (o.pay_status === "paid") return out(-4, "Already paid");
   if (o.status === "cancelled") return out(-9, "Transaction cancelled");
   if (action === 0) {
-    db.prepare("INSERT OR IGNORE INTO click_tx(click_trans_id,order_id,amount,state,created) VALUES(?,?,?,?,?)").run(String(p.click_trans_id), o.id, o.sum, "prepared", Date.now());
+    db.prepare("INSERT OR IGNORE INTO click_tx(click_trans_id,order_id,amount,state,created) VALUES(?,?,?,?,?)").run(String(p.click_trans_id), o.id, payable(o), "prepared", Date.now());
     const tx = db.prepare("SELECT * FROM click_tx WHERE click_trans_id=?").get(String(p.click_trans_id));
     return out(0, "Success", { merchant_prepare_id: tx.id });
   }
@@ -222,7 +235,7 @@ function paymeRpc(req, m) {
   const checkOrder = () => {
     const o = getOrder(p.account && p.account.order_id);
     if (!o || o.status === "cancelled") return { error: PE.order };
-    if (+p.amount !== o.sum * 100) return { error: PE.amount };
+    if (+p.amount !== payable(o) * 100) return { error: PE.amount };
     if (o.pay_status === "paid") return { error: PE.paid };
     return { o };
   };
@@ -280,6 +293,7 @@ function paymeRpc(req, m) {
 db.exec(`CREATE TABLE IF NOT EXISTS couriers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT UNIQUE, pin TEXT,
   tok TEXT, active INTEGER DEFAULT 1, online INTEGER DEFAULT 0, lat REAL, lng REAL, at INTEGER, created INTEGER);`);
 try { db.exec("ALTER TABLE orders ADD COLUMN courier_id INTEGER"); } catch { /* ustun bor */ }
+try { db.exec("ALTER TABLE orders ADD COLUMN cb_used INTEGER DEFAULT 0"); } catch { /* ustun bor */ }
 const normPhone = p => { const d = String(p || "").replace(/\D/g, ""); return d.length === 9 ? "998" + d : d; };
 const hashPin = (pin, salt = crypto.randomBytes(8).toString("hex")) => salt + ":" + crypto.scryptSync(String(pin), salt, 32).toString("hex");
 const pinOk = (pin, stored) => { const [s] = String(stored || "").split(":"); return !!s && safeEq(hashPin(pin, s), stored); };
@@ -296,7 +310,7 @@ function courierState(c) {
   const live = db.prepare(`SELECT * FROM orders WHERE courier_id=? AND status IN (${LIVE_ST.map(() => "?").join()}) ORDER BY id`).all(c.id, ...LIVE_ST).map(rowToOrder);
   const pool = c.online ? db.prepare(`SELECT * FROM orders WHERE mode='del' AND courier_id IS NULL AND IFNULL(courier_name,'')='' AND status IN (${POOL_ST.map(() => "?").join()}) ORDER BY id`).all(...POOL_ST).map(rowToOrder) : [];
   const hist = db.prepare("SELECT * FROM orders WHERE courier_id=? AND status='delivered' AND created>? ORDER BY id DESC").all(c.id, dayStart()).map(rowToOrder);
-  const cash = db.prepare("SELECT IFNULL(SUM(sum),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s;
+  const cash = db.prepare("SELECT IFNULL(SUM(sum-IFNULL(cb_used,0)),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s;
   return {
     ver, me: courierOut(c), active: live.map(o => courierView(o, true)), pool: pool.map(o => courierView(o, false)),
     history: hist.map(o => ({ id: o.id, sum: o.sum, pay: o.pay, pay_status: o.pay_status, address: o.address, delivered: o.times.delivered })),
@@ -378,7 +392,7 @@ async function staffCouriers(req, res, P, M) {
       ...courierOut(c),
       busy: db.prepare("SELECT COUNT(*) n FROM orders WHERE courier_id=? AND status IN ('accepted','cooking','ready','picked','onway')").get(c.id).n,
       today: db.prepare("SELECT COUNT(*) n FROM orders WHERE courier_id=? AND status='delivered' AND created>?").get(c.id, dayStart()).n,
-      cashOnHand: db.prepare("SELECT IFNULL(SUM(sum),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s,
+      cashOnHand: db.prepare("SELECT IFNULL(SUM(sum-IFNULL(cb_used,0)),0) s FROM orders WHERE courier_id=? AND pay='cash' AND pay_status='courier'").get(c.id).s,
     })) });
   }
   if (P === "/api/staff/couriers" && M === "POST") {
@@ -433,6 +447,7 @@ const server = http.createServer(async (req, res) => {
     if (P.startsWith("/kuryer/")) return serveFile(req, res, COURIER_DIR, P.slice(7));
     if (P.startsWith("/kassa")) return serveFile(req, res, PUB, P);
     if (P.startsWith("/api/c/")) return courierApi(req, res, P, M, u);
+    if (P === "/api/cashback" && M === "GET") return send(res, 200, { balance: cbBalance(cbPhone(u.searchParams.get("phone"))), pct: CFG.cashbackPct });
     if (P === "/api/health") return send(res, 200, { ok: true, click: !!CFG.click.secret, payme: !!CFG.payme.key });
 
     // mijoz

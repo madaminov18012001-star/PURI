@@ -69,7 +69,7 @@ function card(o){
   <div class="row"><span class="no">№ ${o.id}</span><span class="t">${hm(o.created)}</span></div>
   <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag ${o.mode==="del"?"del":""}">${o.mode==="del"?"Yetkaziş":"Olib ketiş"}</span>${payTag}${st?`<span class="tag">${st}</span>`:""}</div>
   ${o.items.map(i=>`<div class="row it"><span>${esc(i.name)} × ${i.n}</span><span>${fmt(i.price*i.n)}</span></div>`).join("")}
-  <div class="row"><span class="t">Jami</span><span class="sum">${fmt(o.sum)}</span></div>
+  <div class="row"><span class="t">Jami</span><span class="sum">${fmt(o.sum)}</span></div>${o.cb_used?`<div class="row"><span class="t">Keşbekdan</span><span>−${fmt(o.cb_used)}</span></div><div class="row"><span class="t">Tõlanadi</span><span class="sum">${fmt(o.pay_sum)}</span></div>`:""}
   <div class="t">📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>${o.name?" · "+esc(o.name):""}</div>
   <div class="t">📍 ${o.mode==="del"?esc(o.address)+(o.dest?` · <a target="_blank" href="https://yandex.uz/maps/?pt=${o.dest.lng},${o.dest.lat}&z=16&l=map">xaritada</a>`:""):esc(o.branch.name)}</div>
   ${o.comment?`<div class="t">💬 ${esc(o.comment)}</div>`:""}
