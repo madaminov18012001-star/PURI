@@ -346,6 +346,14 @@ nav.tabs button.on svg{stroke-width:2.4}
 .lgm.big{width:46px;height:46px;border-radius:14px;padding:9px}.lgm.big svg{width:100%;height:100%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles div{background:#1c1c1e;border-radius:14px;padding:12px}.tiles b{color:var(--y);font-size:16px}
 .rl{background:#1c1c1e;border-radius:14px;padding:11px 12px}.rl b{font-size:12.5px}
+.ava{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--a1),var(--a2),var(--a1),var(--a2),var(--a1));margin-top:12px}
+.ava-in{width:100%;height:100%;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;font:800 24px Manrope,sans-serif;color:#fff;border:2px solid #0f0f10}
+.ava .crown{position:absolute;left:50%;top:0;transform:translate(-50%,-62%) rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ava-tag{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:linear-gradient(var(--a1),var(--a2));color:#111;font:800 8.5px Manrope,sans-serif;padding:2px 7px;border-radius:99px;white-space:nowrap;border:1.5px solid #0f0f10}
+.lv-new .ava-tag{background:#fff}
+.lvc{background:#1c1c1e;border-radius:16px;padding:12px;display:grid;gap:7px}.lvc b{font-size:14px}
+.lvbar{height:7px;border-radius:9px;background:#3a3a3c;overflow:hidden}.lvbar i{display:block;height:100%;background:var(--y);border-radius:9px}
+.lvrow{display:flex;justify-content:space-between;gap:4px}.lvrow span{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:#6e6e73}.lvrow span.on{color:#fff}.lvrow svg{flex:none}
 .cab p{margin:0;font-size:11.5px;color:#d1d1d6}
 .ybtn{justify-self:start;background:var(--y);color:#111;border-radius:12px;padding:11px 18px;font-weight:800}
 .hrow{display:flex;align-items:center;gap:10px;padding:6px 0}.hrow .t{flex:1;display:grid;font-size:11.5px}.hrow small{color:var(--mut);font-size:10.5px}
@@ -932,6 +940,22 @@ function creditCB(){let ch=false;for(const o of S.orders){if(o.cb)continue;const
   if(o.srv&&o.srv.status==="cancelled"){o.cb=1;S.gems+=o.cbUsed||0;S.hist=S.hist.filter(h=>h.no!==o.no);ch=true;continue}
   if(fin){o.cb=1;S.gems+=o.gems||0;const h=S.hist.find(h=>h.no===o.no&&!h.use);if(h)delete h.pend;ch=true}}if(ch)save()}
 const _rCB=render;render=function(){creditCB();_rCB.apply(this,arguments)};
+// ---- mijoz darajalari (Yañi / Silver / Gold / Platinum) ----
+// VAQTINÇA: darajaga õtiş çegaralari (yetkazilgan buyurtmalar bõyiça jami tõlangan summa, sõm). Şu yerda õzgartiriladi.
+const LEVELS=[{id:"new",uz:"Yañi",ru:"Новый",min:0,c1:"#ffffff",c2:"#d1d1d6"},{id:"silver",uz:"Silver",ru:"Silver",min:500000,c1:"#f4f5f7",c2:"#9aa0a8"},{id:"gold",uz:"Gold",ru:"Gold",min:1500000,c1:"#ffe680",c2:"#c99a06"},{id:"plat",uz:"Platinum",ru:"Platinum",min:3000000,c1:"#f2fbff",c2:"#8fb3c4"}];
+const spentAll=()=>S.orders.filter(o=>o.cb&&!(o.srv&&o.srv.status==="cancelled")).reduce((a,o)=>a+Math.max(0,(o.sum||0)-(o.cbUsed||0)),0);
+function lvlOf(v){let i=0;LEVELS.forEach((l,k)=>{if(v>=l.min)i=k});return i}
+function crownSvg(l,sz){if(l.id==="new")return"";const gem=l.id==="plat";return `<svg class="crown" width="${sz}" height="${sz*.72}" viewBox="0 0 50 36"><defs><linearGradient id="cg_${l.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.c1}"/><stop offset="1" stop-color="${l.c2}"/></linearGradient></defs><path d="M4 30 L2 9 L15 19 L25 3 L35 19 L48 9 L46 30 Z" fill="url(#cg_${l.id})" stroke="#111" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="29" width="42" height="5" rx="2" fill="url(#cg_${l.id})" stroke="#111" stroke-width="2"/><circle cx="2" cy="9" r="2.6" fill="${l.c2}" stroke="#111" stroke-width="1.5"/><circle cx="25" cy="3" r="2.6" fill="${l.c2}" stroke="#111" stroke-width="1.5"/><circle cx="48" cy="9" r="2.6" fill="${l.c2}" stroke="#111" stroke-width="1.5"/>${gem?`<path d="M25 18 l4 5 -4 5 -4 -5z" fill="#7fd3f7" stroke="#111" stroke-width="1.3"/><circle cx="14" cy="25" r="2" fill="#7fd3f7" stroke="#111" stroke-width="1"/><circle cx="36" cy="25" r="2" fill="#7fd3f7" stroke="#111" stroke-width="1"/>`:l.id==="gold"?`<circle cx="25" cy="23" r="3" fill="#111"/>`:""}</svg>`}
+function avatar(sz){const i=lvlOf(spentAll()),l=LEVELS[i],nm=(S.name||"").trim();return `<span class="ava lv-${l.id}" style="--a1:${l.c1};--a2:${l.c2};width:${sz}px;height:${sz}px">${crownSvg(l,sz*.62)}<span class="ava-in">${nm?esc(nm[0].toUpperCase()):`<svg viewBox="0 0 24 24" width="${sz*.46}" height="${sz*.46}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`}</span><span class="ava-tag">${l[S.lang]}</span></span>`}
+function levelCard(){const v=spentAll(),i=lvlOf(v),l=LEVELS[i],nx=LEVELS[i+1],ru=S.lang==="ru";
+  const pr=nx?Math.min(100,Math.round((v-l.min)/(nx.min-l.min)*100)):100;
+  return `<div class="lvc"><div class="row" style="justify-content:space-between"><small>${ru?"Ваш уровень":"Sizniñ darajañiz"}</small><b>${l[S.lang]}</b></div>
+  <div class="lvbar"><i style="width:${pr}%"></i></div>
+  <small>${nx?(ru?`До ${nx.ru}: ещё ${fmt(nx.min-v)}`:`${nx.uz} darajasigaça yana ${fmt(nx.min-v)}`):(ru?"Высший уровень":"Eñ yuqori daraja")}</small>
+  <div class="lvrow">${LEVELS.map((x,k)=>`<span class="${k<=i?"on":""}" style="--a1:${x.c1};--a2:${x.c2}">${crownSvg(x,18)||"●"}${x[S.lang]}</span>`).join("")}</div></div>`}
+const _vg=V_gems;V_gems=function(){let h=_vg();const nmx=(S.phone||"+998").trim();
+  h=h.replace(/<div class="row" style="gap:12px"><span class="lgm big">[\s\S]*?<\/span><div><small>/,`<div class="row" style="gap:14px">${avatar(64)}<div><small>`);
+  return h.replace('<div class="tiles">',levelCard()+'<div class="tiles">')};
 const _render=render;
 render=function(){_render();const v=$("#v");if(tab==="home"||tab==="menu"){v.onscroll=()=>{let cur=null;document.querySelectorAll(".ch").forEach(h=>{if(h.offsetTop-200<=v.scrollTop)cur=h.id.slice(2)});if(cur&&cur!==cat){cat=cur;document.querySelectorAll(".chips.sticky button").forEach(x=>{const on=x.dataset.jump===cat;x.classList.toggle("on",on);if(on)x.scrollIntoView({inline:"center",block:"nearest"})})}}}else v.onscroll=null};
 render();splash();setInterval(()=>document.querySelectorAll(".vc video").forEach(v=>{if(v.paused){v.muted=true;v.play().catch(()=>{})}}),1500);
