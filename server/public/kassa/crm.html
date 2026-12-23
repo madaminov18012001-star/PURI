@@ -55,7 +55,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#fffbe0}
 <main id="cust"></main><main id="rep" hidden></main></div>
 <div class="modal" id="mod" hidden><div class="in" id="mbody"></div></div>
 <script>
-let KEY=localStorage.getItem("puri_staff")||"",CUS=[],seg="all",q="",sort="spent",REP=null,month="";
+let rmode="all",KEY=localStorage.getItem("puri_staff")||"",CUS=[],seg="all",q="",sort="spent",REP=null,month="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=n=>Math.round(n||0).toLocaleString("ru-RU").replace(/[\s,]/g," "),fmt=n=>num(n)+" sõm";
 const mln=n=>n>=1e6?(n/1e6).toFixed(n>=1e8?0:1).replace(".",",")+" mln sõm":fmt(n);
@@ -107,21 +107,28 @@ function openCust(c){$("#mod").hidden=false;$("#mbody").innerHTML=`<div class="r
 $("#mod").onclick=e=>{if(e.target.id==="mod"||e.target.closest("[data-x]"))$("#mod").hidden=true};
 
 // ---------- oylik hisobot ----------
-async function loadRep(){REP=await api("/api/staff/report"+(month?"?month="+month:""));month=REP.month;drawRep()}
+async function loadRep(){REP=await api("/api/staff/report?mode="+rmode+(month?"&month="+month:""));month=REP.month;drawRep()}
 function delta(a,b,inv){if(!b)return`<span class="t">õtgan oy: —</span>`;const p=Math.round((a-b)/b*100);return`<span class="d ${p>=0?"up":"dn"}">${p>=0?"▲":"▼"} ${Math.abs(p)}%</span> <span class="t">${REP.partial?"õtgan oyniñ şu kunlariga":"õtgan oyga"} nisbatan</span>`}
 function bars(list,val,label,key){const mx=Math.max(1,...list.map(val)),best=list.reduce((b,x)=>val(x)>val(b)?x:b,list[0]);return`<div class="chart">${list.map(x=>`<div class="c ${x===best&&val(x)?"best":""}" title="${esc(label(x))}: ${val(x)>=1000?fmt(val(x)):val(x)}"><i style="height:${val(x)/mx*100}%"></i><span>${esc(key(x))}</span></div>`).join("")}</div>`}
 function share(list,head,val,f){const tot=list.reduce((s,x)=>s+val(x),0)||1;return`<table><thead><tr>${head}</tr></thead><tbody>${list.map(x=>`<tr>${f(x)}<td style="width:28%"><div class="bar"><i style="width:${val(x)/tot*100}%"></i></div><span class="t">${Math.round(val(x)/tot*100)}%</span></td></tr>`).join("")||`<tr><td class="empty" colspan="5">Ma'lumot yõq</td></tr>`}</tbody></table>`}
 function drawRep(){const r=REP,c=r.cur,b=r.before,ms=[...new Set([r.month,...r.months])].sort().reverse();
-  $("#rep").innerHTML=`<div class="tools"><select id="mon">${ms.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")}</select>
+  const RM=[["all","Barça buyurtmalar"],["del","🛵 Yetkaziş"],["pick","Olib ketiş"]],dv=c.delivery||{},isDel=rmode==="del";
+  $("#rep").innerHTML=`<div class="tools">${RM.map(([k,t])=>`<button class="chip ${rmode===k?"on":""}" data-rm="${k}" style="font-size:13px;padding:8px 14px">${t}</button>`).join("")}</div>
+  <div class="tools"><select id="mon">${ms.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")}</select>
    <span class="t">Faqat yakunlangan buyurtmalar (yetkazilgan yoki mijozga berilgan). Tuşum = mijoz pul bilan tõlagan summa.</span><span style="flex:1"></span>
    <button class="ghost" id="pr">🖨 Çop etiş / PDF</button><button class="go" id="rcsv">⬇ Excel (CSV)</button></div>
   <div class="kpis">
-   <div class="kpi main"><span class="l">Tuşum · ${mname(r.month)}</span><span class="v">${mln(c.revenue)}</span>${delta(c.revenue,b.revenue)}</div>
+   <div class="kpi main"><span class="l">${isDel?"Yetkaziş tuşumi":rmode==="pick"?"Olib ketiş tuşumi":"Tuşum"} · ${mname(r.month)}</span><span class="v">${mln(c.revenue)}</span>${delta(c.revenue,b.revenue)}</div>
    <div class="kpi"><span class="l">Buyurtmalar</span><span class="v">${num(c.orders)}</span>${delta(c.orders,b.orders)}</div>
    <div class="kpi"><span class="l">Õrtaça çek</span><span class="v">${fmt(c.avg)}</span>${delta(c.avg,b.avg)}</div>
    <div class="kpi"><span class="l">Mijozlar</span><span class="v">${num(c.customers)}</span><span class="t">yañi ${num(c.newCustomers)} · qaytgan ${num(c.returning)}</span></div>
    <div class="kpi"><span class="l">Bekor qilingan</span><span class="v">${num(c.cancelled)}</span><span class="t">${c.orders+c.cancelled?Math.round(c.cancelled/(c.orders+c.cancelled)*100):0}% buyurtmalardan</span></div>
    <div class="kpi"><span class="l">Keşbek (${r.cashbackPct}%)</span><span class="v">${fmt(c.cbIssued)}</span><span class="t">berildi · ${fmt(c.cbUsed)} işlatildi</span></div></div>
+  ${isDel?`<div class="kpis">
+   <div class="kpi"><span class="l">Õrtaça yetkaziş vaqti</span><span class="v">${dv.total!=null?dv.total+" daqiqa":"—"}</span><span class="t">buyurtma berilgandan eşikkaça</span></div>
+   <div class="kpi"><span class="l">Kuryer yõlda</span><span class="v">${dv.road!=null?dv.road+" daqiqa":"—"}</span><span class="t">kuryer olgandan yetkazgunça</span></div>
+   <div class="kpi"><span class="l">60 daqiqadan oşgan</span><span class="v">${num(dv.late60||0)}</span><span class="t">${dv.orders?Math.round((dv.late60||0)/dv.orders*100):0}% yetkazişlardan</span></div>
+   <div class="kpi"><span class="l">Kuryerlar</span><span class="v">${c.couriers.length}</span><span class="t">bu oyda yetkazgan</span></div></div>`:""}
   <div class="box"><h3>Kunlik tuşum</h3>${bars(c.byDay,x=>x.revenue,x=>x.day+"-kun",x=>x.day)}</div>
   <div class="grid2">
    <div class="box"><h3>Hafta kunlari</h3>${bars(c.byWeekday,x=>x.revenue,x=>x.name,x=>x.name.slice(0,3))}</div>
@@ -129,12 +136,12 @@ function drawRep(){const r=REP,c=r.cur,b=r.before,ms=[...new Set([r.month,...r.m
   <div class="grid2">
    <div class="box"><h3>Filiallar</h3>${share(c.byBranch,`<th>Filial</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div>
    <div class="box"><h3>Tõlov usullari</h3>${share(c.byPay,`<th>Tõlov</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}
-    <h3 style="margin-top:16px">Yetkaziş va olib ketiş</h3>${share(c.byMode,`<th>Usul</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div></div>
+    ${rmode!=="all"?"":`<h3 style="margin-top:16px">Yetkaziş va olib ketiş</h3>`+share(c.byMode,`<th>Usul</th><th class="n">Buyurtma</th><th class="n">Tuşum</th><th>Uluş</th>`,x=>x.revenue,x=>`<td>${esc(x.name)}</td><td class="n">${num(x.orders)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div></div>
   <div class="box"><h3>Taomlar reytingi</h3><div class="scroll" style="max-height:420px">${share(c.dishes,`<th>#</th><th>Taom</th><th class="n">Soni</th><th class="n">Summa</th><th>Uluş</th>`,x=>x.revenue,x=>`<td class="t">${c.dishes.indexOf(x)+1}</td><td>${esc(x.name)}</td><td class="n">${num(x.qty)}</td><td class="n">${fmt(x.revenue)}</td>`)}</div></div>
   <div class="grid2">
    <div class="box"><h3>Eñ faol 10 mijoz</h3><table><thead><tr><th>Mijoz</th><th class="n">Buyurtma</th><th class="n">Tuşum</th></tr></thead><tbody>${c.topCustomers.map(x=>`<tr><td><b>${esc(x.phone)}</b>${x.name?`<div class="t">${esc(x.name)}</div>`:""}</td><td class="n">${x.orders}</td><td class="n">${fmt(x.revenue)}</td></tr>`).join("")||`<tr><td class="empty" colspan="3">Ma'lumot yõq</td></tr>`}</tbody></table></div>
    <div class="box"><h3>Kuryerlar</h3><table><thead><tr><th>Kuryer</th><th class="n">Yetkazgan</th><th class="n">Summa</th></tr></thead><tbody>${c.couriers.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.orders}</td><td class="n">${fmt(x.revenue)}</td></tr>`).join("")||`<tr><td class="empty" colspan="3">Bu oyda yetkaziş yõq</td></tr>`}</tbody></table></div></div>`;
-  $("#mon").value=r.month;$("#mon").onchange=e=>{month=e.target.value;loadRep()};$("#pr").onclick=()=>print();$("#rcsv").onclick=()=>download("/api/staff/report.csv?month="+r.month)}
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{rmode=b.dataset.rm;loadRep()});$("#mon").value=r.month;$("#mon").onchange=e=>{month=e.target.value;loadRep()};$("#pr").onclick=()=>print();$("#rcsv").onclick=()=>download("/api/staff/report.csv?mode="+rmode+"&month="+r.month)}
 
 async function start(){$("#login").hidden=true;$("#app").hidden=false;CUS=(await api("/api/staff/customers")).customers;drawCust();show(location.hash==="#rep"?"rep":"cust")}
 KEY?start().catch(logout):logout();

@@ -20,8 +20,8 @@ function monthRange(m) { // "2026-12" -> [boshi, oxiri) ms, Toshkent vaqti bo'yi
 const prevMonth = m => { const [y, mo] = m.split("-").map(Number); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`; };
 
 module.exports = function crm({ db, BRANCHES, CFG }) {
-  const all = () => db.prepare("SELECT id,created,phone,name,mode,branch,address,items,sum,pay,pay_status,status,gems,cb_used,courier_id,courier_name FROM orders ORDER BY id").all()
-    .map(r => ({ ...r, items: JSON.parse(r.items || "[]"), key: phoneKey(r.phone) }));
+  const all = () => db.prepare("SELECT id,created,phone,name,mode,branch,address,items,sum,pay,pay_status,status,times,gems,cb_used,courier_id,courier_name FROM orders ORDER BY id").all()
+    .map(r => ({ ...r, items: JSON.parse(r.items || "[]"), times: JSON.parse(r.times || "{}"), key: phoneKey(r.phone) }));
 
   // ---- mijozlar ----
   function customers() {
@@ -63,9 +63,9 @@ module.exports = function crm({ db, BRANCHES, CFG }) {
   }
 
   // ---- oylik hisobot ----
-  function report(month) {
+  function report(month, mode) { // mode: "del" = faqat yetkaziş, "pick" = faqat olib ketiş, boşqa = barçasi
     const [a, b] = monthRange(month), [pa, pb] = monthRange(prevMonth(month));
-    const rows = all();
+    const rows = all().filter(o => !MODE[mode] || o.mode === mode);
     const firstOrder = new Map(); // mijozning birinchi yakunlangan buyurtmasi vaqti
     for (const o of rows) if (DONE.includes(o.status) && !firstOrder.has(o.key)) firstOrder.set(o.key, o.created);
     function calc(from, to, full) {
@@ -82,6 +82,12 @@ module.exports = function crm({ db, BRANCHES, CFG }) {
       R.newCustomers = [...keys].filter(k => firstOrder.get(k) >= from).length;
       R.returning = R.customers - R.newCustomers;
       if (!full) return R;
+      // yetkaziş vaqti (daqiqa): buyurtma berilgandan yetkazilgunça va kuryer olgandan yetkazilgunça
+      const mins = (o, x, y) => o.times && o.times[x] && o.times[y] ? (o.times[y] - o.times[x]) / 60000 : null;
+      const avgMin = arr => { const v = arr.filter(x => x != null && x > 0 && x < 600); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
+      const dl = ok.filter(o => o.mode === "del");
+      R.delivery = { orders: dl.length, revenue: dl.reduce((s, o) => s + paid(o), 0), total: avgMin(dl.map(o => mins(o, "new", "delivered"))),
+        road: avgMin(dl.map(o => mins(o, "picked", "delivered"))), late60: dl.filter(o => (mins(o, "new", "delivered") || 0) > 60).length };
       const group = (fn, names) => {
         const g = {};
         for (const o of ok) { const k = fn(o); (g[k] ||= { name: names ? (names[k] || k) : k, orders: 0, revenue: 0 }); g[k].orders++; g[k].revenue += paid(o); }
@@ -113,7 +119,7 @@ module.exports = function crm({ db, BRANCHES, CFG }) {
     const months = [...new Set(rows.map(o => ym(o.created)))].sort().reverse();
     const now = Date.now(), partial = now >= a && now < b; // joriy oy: õtgan oyniñ xuddi şu kunlari bilan solişiriladi
     const before = calc(pa, partial ? Math.min(pb, pa + (now - a)) : pb, false);
-    return { month, prev: prevMonth(month), partial, cur: calc(a, b, true), before, months, cashbackPct: CFG.cashbackPct };
+    return { month, mode: MODE[mode] ? mode : "all", prev: prevMonth(month), partial, cur: calc(a, b, true), before, months, cashbackPct: CFG.cashbackPct };
   }
 
   // ---- CSV (Excel uchun: UTF-8 BOM, ";" ajratuvchi) ----
@@ -124,10 +130,10 @@ module.exports = function crm({ db, BRANCHES, CFG }) {
     return csv([["Telefon", "Ism", "Buyurtmalar", "Jami tõlagan (sõm)", "Õrtaça çek", "Birinçi buyurtma", "Oxirgi buyurtma", "Necha kun oldin", "Keşbek balansi", "Sevimli taom", "Filial", "Usul", "Manzil", "Bekor qilingan"],
       ...customers().sort((x, y) => y.spent - x.spent).map(c => [c.phone, c.name, c.orders, c.spent, c.avg, dt(c.first), dt(c.last), c.days ?? "", c.cashback, c.fav, c.branch, c.mode, c.address, c.cancelled])]);
   }
-  function reportCsv(month) {
-    const r = report(month), c = r.cur, out = [[`PURI oylik hisobot`, month], [],
+  function reportCsv(month, mode) {
+    const r = report(month, mode), c = r.cur, out = [[`PURI oylik hisobot${MODE[mode] ? " · " + MODE[mode] : ""}`, month], [],
       ["Kõrsatkiç", "Qiymat"], ["Yakunlangan buyurtmalar", c.orders], ["Bekor qilingan", c.cancelled], ["Savdo (menyu narxida)", c.gross],
-      ["Tuşum (pul bilan tõlangan)", c.revenue], ["Keşbek bilan tõlangan", c.cbUsed], ["Berilgan keşbek", c.cbIssued], ["Õrtaça çek", c.avg],
+      ["Tuşum (pul bilan tõlangan)", c.revenue], ["Keşbek bilan tõlangan", c.cbUsed], ["Berilgan keşbek", c.cbIssued], ["Õrtaça çek", c.avg], ...(c.delivery.orders ? [["Yetkaziş: õrtaça vaqt (daqiqa)", c.delivery.total ?? ""], ["Kuryer yõlda (daqiqa)", c.delivery.road ?? ""], ["60 daqiqadan oşgan", c.delivery.late60]] : []),
       ["Mijozlar", c.customers], ["Yañi mijozlar", c.newCustomers], ["Qaytgan mijozlar", c.returning], []];
     const sect = (title, head, list, f) => { out.push([title], head, ...list.map(f), []); };
     sect("Filiallar", ["Filial", "Buyurtma", "Tuşum"], c.byBranch, x => [x.name, x.orders, x.revenue]);
@@ -142,14 +148,15 @@ module.exports = function crm({ db, BRANCHES, CFG }) {
 
   return function handle(req, res, P, M, u, send) {
     if (M !== "GET") return false;
+    const mode = u.searchParams.get("mode") || "";
     const month = /^\d{4}-\d{2}$/.test(u.searchParams.get("month") || "") ? u.searchParams.get("month") : ym(Date.now());
     if (P === "/api/staff/customers") return send(res, 200, { customers: customers() }), true;
     let m;
     if ((m = P.match(/^\/api\/staff\/customers\/(\d{9,15})$/))) { const c = customer(m[1]); return send(res, c ? 200 : 404, c || { error: "Topilmadi" }), true; }
-    if (P === "/api/staff/report") return send(res, 200, report(month)), true;
+    if (P === "/api/staff/report") return send(res, 200, report(month, mode)), true;
     const file = (name, body) => { res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${name}"` }); res.end(body); return true; };
     if (P === "/api/staff/customers.csv") return file(`puri_mijozlar_${ymd(Date.now())}.csv`, customersCsv());
-    if (P === "/api/staff/report.csv") return file(`puri_hisobot_${month}.csv`, reportCsv(month));
+    if (P === "/api/staff/report.csv") return file(`puri_hisobot_${MODE[mode] ? (mode === "del" ? "yetkazish_" : "olib_ketish_") : ""}${month}.csv`, reportCsv(month, mode));
     return false;
   };
 };
